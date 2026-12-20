@@ -5,7 +5,10 @@ import { open } from '@tauri-apps/plugin-dialog';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import { useLibraryStore } from '../store/useLibraryStore';
-import { useEditorStore } from '../store/useEditorStore';
+import { appleAlbumId } from '../utils/applePhotos';
+import { globalImageCache } from '../utils/ImageLRUCache';
+import { computeSortedLibrary } from './useSortedLibrary';
+import { debouncedSave, useEditorStore } from '../store/useEditorStore';
 import { useUIStore } from '../store/useUIStore';
 import {
   canOpenInEditor,
@@ -20,6 +23,104 @@ import { useSettingsStore } from '../store/useSettingsStore';
 import { ImageFlag } from '../types/library';
 import { Invokes } from '../types/invokes';
 import { Status } from '../types/export';
+
+function hideApplePhotos(paths: string[], pendingPhotoDeletes: string[][]) {
+  const removed = new Set(paths);
+  const library = useLibraryStore.getState();
+  const { activeView, imageSelectHandler, setUI } = useUIStore.getState();
+  const editor = useEditorStore.getState();
+  const current = editor.selectedImage?.path;
+  const editing = activeView === 'editor';
+  const active = editing ? current : library.libraryActivePath;
+  const advance = !!active && removed.has(active);
+  const selected = library.multiSelectedPaths.filter((path) => !removed.has(path));
+  let next: string | null = selected[0] ?? null;
+  if (advance && !next) {
+    const sorted = computeSortedLibrary(library, useSettingsStore.getState());
+    const index = sorted.findIndex((image) => image.path === active);
+    const kept = (image: { path: string }) => !removed.has(image.path);
+    next = sorted.slice(index + 1).find(kept)?.path ?? sorted.slice(0, index).reverse().find(kept)?.path ?? null;
+    if (next) selected.push(next);
+  }
+  library.setLibrary({
+    pendingPhotoDeletes,
+    multiSelectedPaths: selected,
+    libraryActivePath: advance ? next : library.libraryActivePath,
+    selectionAnchorPath:
+      advance || (library.selectionAnchorPath && removed.has(library.selectionAnchorPath))
+        ? next
+        : library.selectionAnchorPath,
+  });
+  if (current && removed.has(current)) {
+    editor.setEditor({ selectedImage: null, finalPreviewUrl: null, uncroppedAdjustedPreviewUrl: null });
+    if (editing) {
+      if (next) imageSelectHandler?.(next, true);
+      else setUI({ activeView: 'library' });
+    }
+  }
+}
+
+export function queueApplePhotoDeletion(selection: string[]) {
+  const { activeAlbumId, imageList, pendingPhotoDeletes, deletingPhotos } = useLibraryStore.getState();
+  if (deletingPhotos || !selection.length || appleAlbumId(activeAlbumId) === null) return;
+  const visible = new Set(imageList.map((image) => image.path));
+  const hidden = new Set(pendingPhotoDeletes.flat());
+  const paths = [...new Set(selection)].filter((path) => !hidden.has(path));
+  if (!paths.length || !paths.every((path) => visible.has(path))) return;
+  debouncedSave.flush();
+  hideApplePhotos(paths, [...pendingPhotoDeletes, paths]);
+}
+
+export function undoPhotoDeletion() {
+  const { pendingPhotoDeletes, deletingPhotos, setLibrary } = useLibraryStore.getState();
+  if (deletingPhotos || !pendingPhotoDeletes.length) return;
+  setLibrary({ pendingPhotoDeletes: pendingPhotoDeletes.slice(0, -1) });
+}
+
+export async function deleteApplePhotos() {
+  const { pendingPhotoDeletes, deletingPhotos, setLibrary } = useLibraryStore.getState();
+  const paths = pendingPhotoDeletes.flat();
+  if (deletingPhotos || !paths.length) return;
+  setLibrary({ deletingPhotos: true });
+  try {
+    await invoke(Invokes.ApplePhotos, { request: { action: 'delete', paths } });
+    const removed = new Set(paths);
+    const withoutRemoved = <T>(values: Record<string, T>) => {
+      const copy = { ...values };
+      for (const path of paths) delete copy[path];
+      return copy;
+    };
+    const process = useProcessStore.getState();
+    for (const path of paths) {
+      globalImageCache.deleteByPrefix(path);
+      if (process.previews[path]) URL.revokeObjectURL(process.previews[path].url);
+    }
+    process.setProcess({
+      previews: withoutRemoved(process.previews),
+      thumbnails: withoutRemoved(process.thumbnails),
+      mediumThumbnails: withoutRemoved(process.mediumThumbnails),
+      thumbnailRatios: withoutRemoved(process.thumbnailRatios),
+    });
+    setLibrary((state) => ({
+      imageList: state.imageList.filter((image) => !removed.has(image.path)),
+      imageRatings: withoutRemoved(state.imageRatings),
+      exifByPath: withoutRemoved(state.exifByPath),
+      exifSortValues: withoutRemoved(state.exifSortValues),
+    }));
+  } catch (err) {
+    if (err !== 'cancelled') {
+      toast.error(
+        err === 'accessDenied'
+          ? i18n.t('applePhotos.denied')
+          : err === 'unavailable'
+            ? i18n.t('applePhotos.unavailable')
+            : String(err),
+      );
+    }
+  } finally {
+    setLibrary({ deletingPhotos: false, pendingPhotoDeletes: [] });
+  }
+}
 
 export const confirmPermanentDelete = (message: string, remove: () => Promise<unknown>) =>
   useUIStore.getState().setUI({
@@ -64,6 +165,8 @@ export function useFileOperations(
   const executeDelete = useCallback(
     async (pathsToDelete: Array<string>, options = { includeAssociated: false }) => {
       if (!pathsToDelete || pathsToDelete.length === 0) return;
+      if (appleAlbumId(useLibraryStore.getState().activeAlbumId) !== null)
+        return queueApplePhotoDeletion(pathsToDelete);
 
       const { libraryActivePath, setLibrary } = useLibraryStore.getState();
       const selectedImage = photoEditorImage();
@@ -173,6 +276,7 @@ export function useFileOperations(
       return;
     }
 
+    if (appleAlbumId(useLibraryStore.getState().activeAlbumId) !== null) return queueApplePhotoDeletion(pathsToDelete);
     const isSingle = pathsToDelete.length === 1;
 
     const selectionHasVirtualCopies =
@@ -214,6 +318,7 @@ export function useFileOperations(
       return;
     }
 
+    if (appleAlbumId(useLibraryStore.getState().activeAlbumId) !== null) return queueApplePhotoDeletion(rejectedPaths);
     const rejectedSet = new Set(rejectedPaths);
     const affectedCopyCount = imageList.filter(
       (image) =>

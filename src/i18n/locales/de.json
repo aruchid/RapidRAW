@@ -256,6 +256,9 @@
     }
   },
   "applePhotos": {
+    "delete": "Aus Apple Fotos löschen",
+    "queue": "Zum Löschen vormerken",
+    "commit": "Originale löschen ({{number}})",
     "title": "Apple Fotos",
     "copy": "Kopie in Fotos sichern",
     "denied": "Erlaube den Zugriff unter Systemeinstellungen → Datenschutz & Sicherheit → Fotos.",

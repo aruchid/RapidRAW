@@ -256,6 +256,9 @@
     }
   },
   "applePhotos": {
+    "delete": "Suprimeix de Fotos d’Apple",
+    "queue": "Marca per suprimir",
+    "commit": "Suprimeix originals ({{number}})",
     "title": "Fotos d’Apple",
     "copy": "Desa una còpia a Fotos",
     "denied": "Permet l’accés a Configuració del Sistema → Privacitat i seguretat → Fotos.",

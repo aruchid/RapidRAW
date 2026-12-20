@@ -63,6 +63,8 @@ interface LibraryState {
   // Sorting & Filtering
   sortCriteria: SortCriteria;
   applePhotosSort: SortCriteria;
+  pendingPhotoDeletes: string[][];
+  deletingPhotos: boolean;
   searchCriteria: SearchCriteria;
   ratingOperator: RatingOperator;
   searchMatches: SearchMatches | null;
@@ -115,6 +117,8 @@ export const useLibraryStore = create<LibraryState>((set) => ({
   libraryActiveAdjustments: INITIAL_ADJUSTMENTS,
 
   sortCriteria: { key: 'name', order: SortDirection.Ascending },
+  pendingPhotoDeletes: [],
+  deletingPhotos: false,
   applePhotosSort: { key: 'date', order: SortDirection.Descending },
   searchCriteria: { tags: [], text: '' },
   ratingOperator: 'gte',

@@ -23,7 +23,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import type { ParseKeys } from 'i18next';
 import Button from '../ui/Button';
-import { AppleAlbumPicker, ApplePhotosButton } from './library/ApplePhotos';
+import { AppleAlbumPicker, ApplePhotosButton, PendingPhotoDeletes } from './library/ApplePhotos';
 import { appleAlbumId } from '../../utils/applePhotos';
 import { ThemeProps, THEMES, DEFAULT_THEME_ID } from '../../utils/themes';
 import {
@@ -628,6 +628,7 @@ export default function MainLibrary(props: MainLibraryProps) {
               )}
             </div>
             <div className="flex items-center gap-4 shrink-0">
+              {photosId !== null && <PendingPhotoDeletes />}
               <DisplayModeSwitch displayMode={libraryDisplayMode} setDisplayMode={setLibraryDisplayMode} t={t} />
 
               <div className="flex items-center bg-surface p-1 rounded-lg gap-1 border border-border-color/20">

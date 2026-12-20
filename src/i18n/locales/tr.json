@@ -256,6 +256,9 @@
     }
   },
   "applePhotos": {
+    "delete": "Apple Fotoğraflar’dan sil",
+    "queue": "Silinecekler listesine ekle",
+    "commit": "Orijinalleri sil ({{number}})",
     "title": "Apple Fotoğraflar",
     "copy": "Kopyayı Fotoğraflar’a kaydet",
     "denied": "Sistem Ayarları → Gizlilik ve Güvenlik → Fotoğraflar bölümünden erişime izin verin.",

@@ -118,8 +118,9 @@ import {
   useEditorActions,
 } from './useEditorActions';
 import { useLibraryActions } from './useLibraryActions';
-import { transferFiles } from './useFileOperations';
+import { queueApplePhotoDeletion, transferFiles } from './useFileOperations';
 import { globalImageCache } from '../utils/ImageLRUCache';
+import { appleAlbumId } from '../utils/applePhotos';
 import { immichAlbumOf, isImmichAlbumId, isImmichPath, removeFromImmichAlbum } from '../utils/immichApi';
 import { useImmichStore } from '../store/useImmichStore';
 import {
@@ -1339,12 +1340,20 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
               : []),
           ],
         },
-        {
-          label: deleteLabel,
-          icon: Trash2,
-          isDestructive: true,
-          submenu: deleteSubmenu,
-        },
+        appleAlbumId(activeAlbumId) !== null
+          ? {
+              label: t('applePhotos.queue'),
+              icon: Trash2,
+              isDestructive: true,
+              onClick: () => queueApplePhotoDeletion(finalSelection),
+              shortcut: keysActOnSelection ? 'delete_selected' : undefined,
+            }
+          : {
+              label: deleteLabel,
+              icon: Trash2,
+              isDestructive: true,
+              submenu: deleteSubmenu,
+            },
       ];
       showContextMenu(event.clientX, event.clientY, mediaMenu(options, finalSelection));
     },

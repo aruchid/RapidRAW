@@ -3,7 +3,7 @@ import Photos
 import UniformTypeIdentifiers
 
 private enum PhotoError: String, Error {
-    case accessDenied, unavailable
+    case accessDenied, unavailable, cancelled
 }
 
 private func authorize(request: Bool) throws {
@@ -127,6 +127,25 @@ private func original(_ asset: PHAsset, target: URL) throws -> String {
     return target.path
 }
 
+private func deletePhotos(_ identifiers: String) throws {
+    let ids = try JSONDecoder().decode([String].self, from: Data(identifiers.utf8))
+    let assets = PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil)
+    guard !ids.isEmpty, assets.count == ids.count else { throw PhotoError.unavailable }
+    for index in 0..<assets.count {
+        let asset = assets.object(at: index)
+        guard asset.mediaType == .image, !asset.isHidden, asset.canPerform(.delete) else {
+            throw PhotoError.unavailable
+        }
+    }
+    do {
+        try PHPhotoLibrary.shared().performChangesAndWait {
+            PHAssetChangeRequest.deleteAssets(assets)
+        }
+    } catch let error as NSError where error.code == NSUserCancelledError {
+        throw PhotoError.cancelled
+    }
+}
+
 private func saveCopy(_ url: URL, albumID: String) throws {
     let destination = try albumID.isEmpty ? nil : album(albumID)
     if let destination, !writable(destination) { throw PhotoError.unavailable }
@@ -159,6 +178,9 @@ public func rapidrawPhotos(_ operation: UnsafePointer<CChar>, _ identifier: Unsa
             case "page": value = try page(id, offset: Int(offset), limit: Int(limit))
             case "thumbnail": value = try thumbnail(photo(id), target: URL(fileURLWithPath: String(cString: path)))
             case "open": value = try original(photo(id), target: URL(fileURLWithPath: String(cString: path)))
+            case "delete":
+                try deletePhotos(id)
+                value = true
             case "save":
                 try saveCopy(URL(fileURLWithPath: String(cString: path)), albumID: id)
                 value = true

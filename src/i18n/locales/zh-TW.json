@@ -256,6 +256,9 @@
     }
   },
   "applePhotos": {
+    "delete": "從 Apple「照片」刪除",
+    "queue": "加入待刪除清單",
+    "commit": "刪除 {{number}} 張原始照片",
     "title": "Apple 照片",
     "copy": "將副本存入「照片」",
     "denied": "請在「系統設定 → 隱私權與安全性 → 照片」中允許取用。",

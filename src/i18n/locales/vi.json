@@ -256,6 +256,9 @@
     }
   },
   "applePhotos": {
+    "delete": "Xóa khỏi Ảnh của Apple",
+    "queue": "Đánh dấu để xóa",
+    "commit": "Xóa ảnh gốc ({{number}})",
     "title": "Ảnh Apple",
     "copy": "Lưu bản sao vào Ảnh",
     "denied": "Cho phép truy cập trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Ảnh.",

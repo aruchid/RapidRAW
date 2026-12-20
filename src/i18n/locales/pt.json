@@ -256,6 +256,9 @@
     }
   },
   "applePhotos": {
+    "delete": "Excluir do Fotos da Apple",
+    "queue": "Marcar para exclusão",
+    "commit": "Excluir originais ({{number}})",
     "title": "Fotos da Apple",
     "copy": "Salvar cópia no Fotos",
     "denied": "Permita o acesso em Ajustes do Sistema → Privacidade e Segurança → Fotos.",

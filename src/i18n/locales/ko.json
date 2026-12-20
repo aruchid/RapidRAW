@@ -256,6 +256,9 @@
     }
   },
   "applePhotos": {
+    "delete": "Apple 사진에서 삭제",
+    "queue": "삭제 목록에 추가",
+    "commit": "원본 {{number}}장 삭제",
     "title": "Apple 사진",
     "copy": "사진 앱에 사본 저장",
     "denied": "시스템 설정 → 개인정보 보호 및 보안 → 사진에서 접근을 허용하세요.",

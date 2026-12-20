@@ -256,6 +256,9 @@
     }
   },
   "applePhotos": {
+    "delete": "Smazat z Fotek Apple",
+    "queue": "Zařadit ke smazání",
+    "commit": "Smazat originály ({{number}})",
     "title": "Fotky Apple",
     "copy": "Uložit kopii do Fotek",
     "denied": "Povolte přístup v Nastavení systému → Soukromí a zabezpečení → Fotky.",

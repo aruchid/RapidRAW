@@ -256,6 +256,9 @@
     }
   },
   "applePhotos": {
+    "delete": "Delete from Apple Photos",
+    "queue": "Queue for deletion",
+    "commit": "Delete originals ({{number}})",
     "title": "Apple Photos",
     "copy": "Save a copy to Photos",
     "denied": "Allow access to Photos in System Settings → Privacy & Security → Photos.",

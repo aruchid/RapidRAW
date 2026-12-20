@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ImageFile, ImageFlag } from '../../types/library';
 import { SelectedImage } from '../../types/editor';
 import { ThumbnailAspectRatio, GroupingMode } from '../../types/settings';
+import { DeleteApplePhoto } from './library/ApplePhotos';
 import FlagBadges from './library/FlagBadges';
 import { VideoBadge, VideoSkim, useVideoDuration } from './library/VideoOverlays';
 import { Color, COLOR_LABELS } from '../../utils/adjustments';
@@ -224,6 +225,7 @@ const FilmstripThumbnail = memo(
           </div>
         )}
 
+        <DeleteApplePhoto path={path} />
         {isVideo && !imageFile.is_cloud_placeholder && layers.length > 0 && (
           <VideoSkim path={path} fit={thumbnailAspectRatio === ThumbnailAspectRatio.Cover ? 'cover' : 'contain'} />
         )}

@@ -239,14 +239,14 @@ export const useKeyboardShortcuts = ({
           s.ui.activeView !== 'editor' || (!s.editor.activeMaskContainerId && !s.editor.activeAiPatchContainerId),
         execute: (e: any) => {
           e.preventDefault();
-          handleDeleteSelected();
+          if (!e.repeat) handleDeleteSelected();
         },
       },
       delete_rejected: {
         shouldFire: () => true,
         execute: (e: KeyboardEvent) => {
           e.preventDefault();
-          handleDeleteRejected();
+          if (!e.repeat) handleDeleteRejected();
         },
       },
       preview_prev: {

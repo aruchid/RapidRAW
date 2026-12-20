@@ -14,6 +14,7 @@ import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { useDraggable } from '@dnd-kit/core';
 import { COLOR_LABELS, Color } from '../../../utils/adjustments';
+import { DeleteApplePhoto } from './ApplePhotos';
 import { ThumbnailBadges, ThumbnailRing } from './ThumbnailParts';
 import { ThumbnailAspectRatio, ExifOverlay } from '../../../types/settings';
 import { ImageFile, ImageFlag, ColumnWidths } from '../../../types/library';
@@ -219,6 +220,7 @@ const ThumbnailComponent = ({
       onContextMenu={(e: any) => onContextMenu(e, path)}
       onDoubleClick={() => onImageDoubleClick(path)}
     >
+      <DeleteApplePhoto path={path} />
       {selectionModeActive && (
         <div
           className={clsx(

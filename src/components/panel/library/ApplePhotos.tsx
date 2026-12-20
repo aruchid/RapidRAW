@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Flower, RefreshCw } from 'lucide-react';
+import { Flower, RefreshCw, Trash2, Undo2, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { deleteApplePhotos, queueApplePhotoDeletion, undoPhotoDeletion } from '../../../hooks/useFileOperations';
+import { useLibraryStore } from '../../../store/useLibraryStore';
 import { useNavigatorStore } from '../../../store/useNavigatorStore';
 import { useOsPlatform } from '../../../hooks/useOsPlatform';
-import { AppleAlbum, appleAlbumKey, listAppleAlbums } from '../../../utils/applePhotos';
+import { AppleAlbum, appleAlbumKey, appleAlbumId, listAppleAlbums } from '../../../utils/applePhotos';
 import Dropdown from '../../ui/Dropdown';
 
 function openAlbum(id: string, name: string) {
@@ -27,6 +29,67 @@ export function ApplePhotosButton({ splash = false }: { splash?: boolean }) {
       <Flower size={splash ? 20 : 16} className="text-accent" />
       {t('applePhotos.title')}
     </button>
+  );
+}
+
+export function DeleteApplePhoto({ path, toolbar = false }: { path: string; toolbar?: boolean }) {
+  const { t } = useTranslation();
+  const inPhotos = useLibraryStore((state) => appleAlbumId(state.activeAlbumId) !== null);
+  if (!inPhotos) return null;
+  const label = t('applePhotos.queue');
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      data-tooltip={label}
+      className={
+        toolbar
+          ? 'bg-surface text-text-primary p-2 rounded-full hover:bg-red-600 hover:text-white transition-colors shrink-0'
+          : 'absolute top-1.5 right-1.5 z-20 rounded-full bg-black/70 text-white p-1.5 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100 hover:bg-red-600 transition-opacity'
+      }
+      onPointerDown={(event) => event.stopPropagation()}
+      onDoubleClick={(event) => event.stopPropagation()}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (event.detail <= 1) queueApplePhotoDeletion([path]);
+      }}
+    >
+      <Trash2 size={toolbar ? 20 : 15} />
+    </button>
+  );
+}
+
+export function PendingPhotoDeletes() {
+  const { t } = useTranslation();
+  const count = useLibraryStore((s) =>
+    appleAlbumId(s.activeAlbumId) === null ? 0 : s.pendingPhotoDeletes.reduce((n, paths) => n + paths.length, 0),
+  );
+  const busy = useLibraryStore((s) => s.deletingPhotos);
+  if (!count) return null;
+  const undo = t('library.culling.undoRemove');
+  return (
+    <div className="flex items-center shrink-0 gap-1 rounded-lg border border-red-500/30 bg-surface p-1">
+      <button
+        type="button"
+        disabled={busy}
+        aria-label={undo}
+        data-tooltip={undo}
+        className="rounded-md p-1.5 text-text-primary hover:bg-card-active disabled:opacity-50"
+        onClick={undoPhotoDeletion}
+      >
+        <Undo2 size={16} />
+      </button>
+      <button
+        type="button"
+        disabled={busy}
+        data-tooltip={t('applePhotos.delete')}
+        className="flex items-center gap-1.5 rounded-md bg-red-600 hover:bg-red-700 text-white font-medium text-xs px-2.5 py-1.5 disabled:opacity-60 whitespace-nowrap"
+        onClick={() => void deleteApplePhotos()}
+      >
+        {busy ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+        {t('applePhotos.commit', { number: count })}
+      </button>
+    </div>
   );
 }
 

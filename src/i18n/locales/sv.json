@@ -256,6 +256,9 @@
     }
   },
   "applePhotos": {
+    "delete": "Radera från Apple Bilder",
+    "queue": "Markera för radering",
+    "commit": "Radera original ({{number}})",
     "title": "Apple Bilder",
     "copy": "Spara en kopia i Bilder",
     "denied": "Tillåt åtkomst i Systeminställningar → Integritet och säkerhet → Bilder.",

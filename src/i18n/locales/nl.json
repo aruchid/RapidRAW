@@ -256,6 +256,9 @@
     }
   },
   "applePhotos": {
+    "delete": "Verwijder uit Apple Foto’s",
+    "queue": "Markeer voor verwijdering",
+    "commit": "Verwijder originelen ({{number}})",
     "title": "Apple Foto’s",
     "copy": "Kopie bewaren in Foto’s",
     "denied": "Sta toegang toe in Systeeminstellingen → Privacy en beveiliging → Foto’s.",

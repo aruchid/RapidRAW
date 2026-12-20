@@ -256,6 +256,9 @@
     }
   },
   "applePhotos": {
+    "delete": "Usuń ze Zdjęć Apple",
+    "queue": "Oznacz do usunięcia",
+    "commit": "Usuń oryginały ({{number}})",
     "title": "Zdjęcia Apple",
     "copy": "Zapisz kopię w Zdjęciach",
     "denied": "Zezwól na dostęp w Ustawieniach systemowych → Prywatność i ochrona → Zdjęcia.",

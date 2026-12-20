@@ -295,14 +295,27 @@ function computeGroupedLibrary(
   return { displayList: list, badges };
 }
 
+function visibleImages(images: ImageFile[], pending: string[][]): ImageFile[] {
+  if (!pending.length) return images;
+  const hidden = new Set(pending.flat());
+  return images.filter((image) => !hidden.has(image.path));
+}
+
 export function computeSortedLibrary(libraryState: any, settingsState: any): ImageFile[] {
-  return computeGroupedLibrary({ ...libraryState, sortCriteria: activeSortCriteria(libraryState) }, settingsState, {
-    includeBadges: false,
-  }).displayList;
+  const imageList = visibleImages(libraryState.imageList, libraryState.pendingPhotoDeletes);
+  return computeGroupedLibrary(
+    { ...libraryState, imageList, sortCriteria: activeSortCriteria(libraryState) },
+    settingsState,
+    {
+      includeBadges: false,
+    },
+  ).displayList;
 }
 
 export function useSortedLibrary() {
-  const imageList = useLibraryStore((state) => state.imageList);
+  const images = useLibraryStore((state) => state.imageList);
+  const pending = useLibraryStore((state) => state.pendingPhotoDeletes);
+  const imageList = useMemo(() => visibleImages(images, pending), [images, pending]);
   const imageRatings = useLibraryStore((state) => state.imageRatings);
   const searchCriteria = useLibraryStore((state) => state.searchCriteria);
   const searchMatches = useLibraryStore((state) => state.searchMatches);

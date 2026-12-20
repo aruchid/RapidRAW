@@ -26,6 +26,7 @@ import { ThumbnailAspectRatio } from '../../../types/settings';
 import FlagToggles from './FlagToggles';
 import FlagBadges from './FlagBadges';
 import { Thumbnail } from './LibraryItems';
+import { DeleteApplePhoto } from './ApplePhotos';
 import Text from '../../ui/Text';
 import { TextColors, TextVariants, TextWeights } from '../../../types/typography';
 import { useProcessStore } from '../../../store/useProcessStore';
@@ -922,6 +923,7 @@ function CullingPreview({
 
           <div className="hidden @[20rem]:block w-px h-5 bg-white/20 mx-1 shrink-0"></div>
 
+          <DeleteApplePhoto path={image.path} toolbar />
           <button
             onClick={toggleSync}
             className={clsx(

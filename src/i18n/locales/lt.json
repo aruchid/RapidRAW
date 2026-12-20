@@ -256,6 +256,9 @@
     }
   },
   "applePhotos": {
+    "delete": "Ištrinti iš „Apple Photos“",
+    "queue": "Pažymėti ištrinti",
+    "commit": "Ištrinti originalus ({{number}})",
     "title": "„Apple“ nuotraukos",
     "copy": "Išsaugoti kopiją „Photos“",
     "denied": "Leiskite prieigą sistemos nustatymuose → Privatumas ir sauga → Nuotraukos.",

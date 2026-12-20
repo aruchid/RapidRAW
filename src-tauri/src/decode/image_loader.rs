@@ -1175,6 +1175,8 @@ pub fn get_or_decode_pristine(
     settings: &AppSettings,
     cancel_token: Option<(Arc<AtomicUsize>, usize)>,
 ) -> Result<(Arc<DynamicImage>, HashMap<String, String>), String> {
+    #[cfg(target_os = "macos")]
+    crate::integrations::apple_photos::ensure_local(source_path)?;
     let path_str = source_path.to_string_lossy().to_string();
     let fingerprint = DecodeFingerprint::for_file(source_path, settings);
     let cached = || {
@@ -1272,8 +1274,6 @@ pub async fn load_image(
         let source_path = source_path.clone();
         tokio::task::spawn_blocking(move || {
             let state = app_handle.state::<AppState>();
-            #[cfg(target_os = "macos")]
-            crate::integrations::apple_photos::ensure_local(&source_path)?;
             get_or_decode_pristine(&state, &source_path, &settings, cancel_token)
         })
         .await

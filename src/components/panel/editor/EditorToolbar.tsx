@@ -21,6 +21,7 @@ import HistoryList from './HistoryList';
 import { IconCalendar, IconClock, exifItems, videoFactItems } from './ExifIcons';
 import Text from '../../ui/Text';
 import ViewerZoom from '../ViewerZoom';
+import { DeleteApplePhoto, PendingPhotoDeletes } from '../library/ApplePhotos';
 import { JobsMenu } from '../library/JobsMenu';
 import { TextColors, TextVariants, TextWeights } from '../../../types/typography';
 import { useLibraryStore } from '../../../store/useLibraryStore';
@@ -590,6 +591,8 @@ const EditorToolbar = memo(
               onToggle={onToggleCompare}
             />
           )}
+          {!inProject && <PendingPhotoDeletes />}
+          {selectedImage && !inProject && <DeleteApplePhoto path={selectedImage.path} toolbar />}
           {isHdrAvailable && <HdrButton onKeyDown={handleButtonKeyDown} />}
           <button
             className="bg-surface text-text-primary p-2 rounded-full hover:bg-card-active transition-colors disabled:opacity-50 disabled:cursor-not-allowed relative"
