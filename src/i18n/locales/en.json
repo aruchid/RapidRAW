@@ -255,6 +255,16 @@
       "motionBlurFootageTooltip": "Blur movement inside the footage, not only the clip animation"
     }
   },
+  "applePhotos": {
+    "title": "Apple Photos",
+    "copy": "Save a copy to Photos",
+    "previous": "Previous page",
+    "next": "Next page",
+    "opening": "Loading original…",
+    "denied": "Allow access to Photos in System Settings → Privacy & Security → Photos.",
+    "unavailable": "This photo or album is unavailable.",
+    "unsupported": "Unsupported image format"
+  },
   "contextMenus": {
     "album": {
       "emptyGroup": "(Empty Group)"

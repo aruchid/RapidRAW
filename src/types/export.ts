@@ -116,6 +116,7 @@ export interface ExportSettings {
   } | null;
   preserveFolders?: boolean;
   destinationType?: string;
+  applePhotosAlbum?: string;
   subfolder?: string;
   dpi?: number;
   onConflict?: ConflictAction;

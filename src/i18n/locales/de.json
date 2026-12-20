@@ -255,6 +255,16 @@
       "motionBlurFootageTooltip": "Bewegung im Filmmaterial weichzeichnen, nicht nur die Clip-Animation"
     }
   },
+  "applePhotos": {
+    "title": "Apple Fotos",
+    "copy": "Kopie in Fotos sichern",
+    "previous": "Vorherige Seite",
+    "next": "Nächste Seite",
+    "opening": "Original wird geladen…",
+    "denied": "Erlaube den Zugriff unter Systemeinstellungen → Datenschutz & Sicherheit → Fotos.",
+    "unavailable": "Foto oder Album nicht verfügbar.",
+    "unsupported": "Nicht unterstütztes Bildformat"
+  },
   "contextMenus": {
     "album": {
       "emptyGroup": "(Leere Gruppe)"

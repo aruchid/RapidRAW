@@ -516,6 +516,8 @@ export interface UIState {
   isRenameFolderModalOpen: boolean;
   isRenameFileModalOpen: boolean;
   renameTargetPaths: Array<string>;
+  isApplePhotosOpen: boolean;
+  applePhotoSource: { path: string; albumId: string; offset: number } | null;
   isImportModalOpen: boolean;
   isCopyPasteSettingsModalOpen: boolean;
   importTargetFolder: string | null;
@@ -610,6 +612,8 @@ export const useUIStore = create<UIState>((set, get) => ({
   isRenameFolderModalOpen: false,
   isRenameFileModalOpen: false,
   renameTargetPaths: [],
+  isApplePhotosOpen: false,
+  applePhotoSource: null,
   isImportModalOpen: false,
   isCopyPasteSettingsModalOpen: false,
   importTargetFolder: null,

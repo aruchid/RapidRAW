@@ -304,6 +304,15 @@ pub(crate) async fn export_images_impl(
     app_handle: tauri::AppHandle,
     completion_tx: Option<tokio::sync::oneshot::Sender<Result<usize, usize>>>,
 ) -> Result<(), String> {
+    let to_photos = export_settings.destination_type.as_deref() == Some("applePhotos");
+    if to_photos
+        && (!cfg!(target_os = "macos")
+            || !matches!(output_format.as_str(), "jpg" | "jpeg" | "png" | "tiff")
+            || export_settings.export_original.is_some()
+            || export_settings.export_masks)
+    {
+        return Err("Unsupported Apple Photos export".into());
+    }
     let cancellation_token = register_export_task(&state.export_task_token)?;
     clear_watermark_cache();
     let task_guard = ExportTaskGuard::with_app_handle(
@@ -453,6 +462,10 @@ pub(crate) async fn export_images_impl(
 
                 let new_filename = format!("{}.{}", new_stem, output_format);
 
+                let photos_dir = to_photos
+                    .then(tempfile::tempdir)
+                    .transpose()
+                    .map_err(|e| e.to_string())?;
                 let mut output_path =
                     if export_settings.destination_type.as_deref() == Some("originalFolder") {
                         let mut dir = source_path
@@ -480,6 +493,11 @@ pub(crate) async fn export_images_impl(
                         }
 
                         dir.join(&new_filename)
+                    } else if let Some(dir) = &photos_dir {
+                        let name = Path::new(&new_filename)
+                            .file_name()
+                            .ok_or("Invalid export name")?;
+                        dir.path().join(name)
                     } else if is_explicit_file_path && total_paths == 1 {
                         output_folder_path.clone()
                     } else if export_settings.preserve_folders {
@@ -855,6 +873,18 @@ pub(crate) async fn export_images_impl(
                         )?;
                     }
 
+                    #[cfg(target_os = "macos")]
+                    if to_photos {
+                        ensure_export_not_cancelled(&cancellation_token_clone)?;
+                        return crate::integrations::apple_photos::save_copy(
+                            &output_path,
+                            export_settings
+                                .apple_photos_album
+                                .as_deref()
+                                .unwrap_or_default(),
+                        );
+                    }
+
                     crate::integrations::immich::on_exported(
                         &app_handle_clone,
                         &source_path_str,
@@ -1141,6 +1171,7 @@ pub async fn run_headless_export(
         export_masks: false,
         preserve_folders: true,
         destination_type: None,
+        apple_photos_album: None,
         subfolder: None,
         dpi: None,
         on_conflict: session.on_conflict,

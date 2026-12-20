@@ -1,4 +1,5 @@
 export enum Invokes {
+  ApplePhotos = 'apple_photos',
   AddKeywordsForPaths = 'add_keywords_for_paths',
   ApplyAdjustments = 'apply_adjustments',
   ApplyAdjustmentsToPaths = 'apply_adjustments_to_paths',

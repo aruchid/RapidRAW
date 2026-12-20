@@ -119,6 +119,8 @@ pub struct ExportSettings {
     pub preserve_folders: bool,
     #[serde(default)]
     pub destination_type: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub apple_photos_album: Option<String>,
     #[serde(default)]
     pub subfolder: Option<String>,
     #[serde(default)]

@@ -255,6 +255,16 @@
       "motionBlurFootageTooltip": "Sfoca il movimento all'interno del filmato, non solo l'animazione della clip"
     }
   },
+  "applePhotos": {
+    "title": "Foto di Apple",
+    "copy": "Salva copia in Foto",
+    "previous": "Pagina precedente",
+    "next": "Pagina successiva",
+    "opening": "Caricamento originale…",
+    "denied": "Consenti l’accesso in Impostazioni di Sistema → Privacy e sicurezza → Foto.",
+    "unavailable": "Foto o album non disponibile.",
+    "unsupported": "Formato immagine non supportato"
+  },
   "contextMenus": {
     "album": {
       "emptyGroup": "(Gruppo Vuoto)"

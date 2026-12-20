@@ -65,6 +65,7 @@ import {
   useRecentProjects,
   useVideoAvailable,
 } from '../../../store/videoIntegration';
+import { ApplePhotosButton } from '../../modals/ApplePhotos';
 import ImmichSection from '../../immich/ImmichSection';
 
 interface FolderTreeProps {
@@ -1319,6 +1320,7 @@ function FolderTree({
               </>
             )}
 
+            {!isSearching && <ApplePhotosButton />}
             <ImmichSection
               header={
                 <SectionHeader

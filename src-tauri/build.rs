@@ -339,6 +339,45 @@ fn ensure_ffmpeg(target_os: &str, target_arch: &str, dest_dir: &Path) {
     );
 }
 
+fn build_apple_photos(target_arch: &str) {
+    let source = "src/integrations/ApplePhotos.swift";
+    let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    let arch = if target_arch == "aarch64" {
+        "arm64"
+    } else {
+        target_arch
+    };
+    let status = std::process::Command::new("xcrun")
+        .args([
+            "swiftc",
+            "-parse-as-library",
+            "-swift-version",
+            "5",
+            "-target",
+        ])
+        .arg(format!("{arch}-apple-macosx13.0"))
+        .args([
+            "-emit-library",
+            "-static",
+            "-module-name",
+            "RapidPhotos",
+            source,
+            "-o",
+        ])
+        .arg(out.join("libRapidPhotos.a"))
+        .status()
+        .expect("Xcode Command Line Tools are required for PhotoKit");
+    assert!(
+        status.success(),
+        "Failed to compile the Apple Photos bridge"
+    );
+    println!("cargo:rerun-if-changed={source}");
+    println!("cargo:rustc-link-search=native={}", out.display());
+    println!("cargo:rustc-link-search=native=/usr/lib/swift");
+    println!("cargo:rustc-link-lib=static=RapidPhotos");
+    println!("cargo:rustc-link-lib=framework=Photos");
+}
+
 fn main() {
     let target_os = env::var("CARGO_CFG_TARGET_OS").unwrap();
     let target_arch = env::var("CARGO_CFG_TARGET_ARCH").unwrap();
@@ -361,6 +400,9 @@ fn main() {
         .collect();
 
     ensure_ffmpeg(&target_os, &target_arch, &dest_dir);
+    if target_os == "macos" {
+        build_apple_photos(&target_arch);
+    }
 
     if target_os == "android" {
         let jni_libs_dir = manifest_dir.join("gen/android/app/src/main/jniLibs/arm64-v8a");

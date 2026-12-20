@@ -56,6 +56,7 @@ import {
   useVideoExportStore,
   videoOutputOf,
 } from '../../../store/videoExport';
+import { PhotosError, useAppleAlbums } from '../../modals/ApplePhotos';
 import ImmichExportOptions, { useImmichExportAvailable, useImmichExportChoice } from '../../immich/ImmichExportOptions';
 import { prepareImmichExport } from '../../../utils/immichApi';
 import { formatBytes } from '../../../utils/formatBytes';
@@ -84,6 +85,7 @@ interface OutputFields {
 
 const MAX_PAD_RATIO = 1000;
 
+const PHOTOS_FORMATS = [FileFormats.Jpeg, FileFormats.Png, FileFormats.Tiff];
 const FILE_FORMAT_OPTIONS = FILE_FORMATS.map((format: FileFormat) => ({ label: format.name, value: format.id }));
 
 function parseRatio(value: string): number | null {
@@ -286,7 +288,7 @@ export default function ExportPanel({
   const isAndroid = osPlatform === 'android';
   const canExportToImmich = useImmichExportAvailable() && !isAndroid;
   const usableDestination = (type: string) => (type === 'immich' && !canExportToImmich ? 'customFolder' : type);
-  const destination = usableDestination(destinationType);
+
   const videoOutput = useVideoExportStore(useShallow(videoOutputOf));
   const videoLastExportPath = useVideoExportStore((state) => state.lastExportPath);
   const immichExport = useImmichExportChoice();
@@ -327,6 +329,27 @@ export default function ExportPanel({
   );
 
   const numImages = pathsToExport.length;
+  const source = useUIStore((state) => state.applePhotoSource);
+  const photoPath = numImages === 1 ? pathsToExport[0] : null;
+  const fromPhotos = !!source && photoPath === source.path;
+  const [photosChoice, setPhotosChoice] = useState<{ path: string | null; enabled: boolean; album?: string } | null>(
+    null,
+  );
+  const choice = photosChoice?.path === photoPath ? photosChoice : null;
+  const toPhotos =
+    osPlatform === 'macos' && (choice?.enabled ?? (fromPhotos && PHOTOS_FORMATS.includes(fileFormat as FileFormats)));
+  const destination = toPhotos ? 'applePhotos' : usableDestination(destinationType);
+  const appleAlbums = useAppleAlbums(toPhotos);
+  const writableAlbums = appleAlbums.albums?.filter((album) => album.writable) ?? [];
+  const albumId =
+    choice?.album ?? (fromPhotos && writableAlbums.some((album) => album.id === source.albumId) ? source.albumId : '');
+  const managedDestination = destination === 'immich' || toPhotos;
+  const selectDestination = (value: string) => {
+    const enabled = value === 'applePhotos';
+    setPhotosChoice({ path: photoPath, enabled });
+    if (!enabled) setDestinationType(value);
+    else if (!PHOTOS_FORMATS.includes(fileFormat as FileFormats)) setFileFormat(FileFormats.Jpeg);
+  };
 
   const debouncedEstimateSize = useMemo(
     () =>
@@ -468,6 +491,9 @@ export default function ExportPanel({
                 ...(source !== 'project'
                   ? [{ label: t('export.destination.originalFolder'), value: 'originalFolder' }]
                   : []),
+                ...(source === 'photos' && osPlatform === 'macos'
+                  ? [{ label: t('applePhotos.copy'), value: 'applePhotos' }]
+                  : []),
                 ...(canExportToImmich ? [{ label: t('immich.export.destination'), value: 'immich' }] : []),
               ]}
               value={output.destination || 'customFolder'}
@@ -475,6 +501,25 @@ export default function ExportPanel({
               disabled={disabled}
               className="w-full"
             />
+
+            {output.destination === 'applePhotos' &&
+              (appleAlbums.error ? (
+                <PhotosError error={appleAlbums.error} retry={appleAlbums.reload} />
+              ) : (
+                <Dropdown
+                  searchable
+                  options={[
+                    { label: t('library.navigator.views.all'), value: '' },
+                    ...writableAlbums.map((album) => ({ label: album.name, value: album.id })),
+                  ]}
+                  value={albumId}
+                  disabled={disabled || !appleAlbums.albums}
+                  className="w-full"
+                  placeholder={t('library.folders.sections.albums')}
+                  searchPlaceholder={t('library.folders.searchPlaceholder')}
+                  onChange={(album) => setPhotosChoice({ path: photoPath, enabled: true, album })}
+                />
+              ))}
 
             {output.destination === 'immich' && (
               <ImmichExportOptions disabled={disabled} showOriginal={source === 'photos'} />
@@ -557,15 +602,15 @@ export default function ExportPanel({
 
       let outputFolderOrFile = '';
       const isOriginalFolder = destination === 'originalFolder';
-      const isImmich = destination === 'immich';
-      const shouldChooseOutputFile = numImages === 1 && !preserveFolders && !isOriginalFolder && !isImmich;
+      const shouldChooseOutputFile = numImages === 1 && !preserveFolders && !isOriginalFolder && !managedDestination;
 
-      if (isImmich) {
+      if (managedDestination) {
         exportSettings.preserveFolders = false;
         exportSettings.exportOriginal = null;
         exportSettings.exportMasks = false;
         exportSettings.onConflict = ConflictAction.CreateUnique;
-        outputFolderOrFile = await prepareImmichExport(immichExport.album, immichExport.withOriginal);
+        if (toPhotos) exportSettings.applePhotosAlbum = albumId;
+        else outputFolderOrFile = await prepareImmichExport(immichExport.album, immichExport.withOriginal);
       } else if (isOriginalFolder) {
         outputFolderOrFile = 'originalFolderDummy';
       } else if (shouldChooseOutputFile) {
@@ -599,10 +644,10 @@ export default function ExportPanel({
             })) as string);
       }
 
-      if (isAndroid || outputFolderOrFile) {
+      if (isAndroid || toPhotos || outputFolderOrFile) {
         if (!isAndroid) {
           rememberExport(
-            isOriginalFolder || isImmich
+            isOriginalFolder || managedDestination
               ? null
               : shouldChooseOutputFile
                 ? outputFolderOrFile.substring(
@@ -614,7 +659,7 @@ export default function ExportPanel({
         }
 
         setExportState({
-          destination: isOriginalFolder || isImmich || isAndroid ? null : outputFolderOrFile,
+          destination: isOriginalFolder || managedDestination || isAndroid ? null : outputFolderOrFile,
           isOriginalFolder,
           errorMessage: '',
           progress: { current: 0, total: numImages },
@@ -656,7 +701,12 @@ export default function ExportPanel({
     }
   };
 
-  const canExport = numImages > 0 && isPadValid && isBorderValid && isResizeValid;
+  const canExport =
+    numImages > 0 &&
+    isPadValid &&
+    isBorderValid &&
+    isResizeValid &&
+    (!toPhotos || (!!appleAlbums.albums && !appleAlbums.error && PHOTOS_FORMATS.includes(fileFormat as FileFormats)));
   const isLut = fileFormat === FileFormats.Cube;
   const itemLabel = isLut ? t('export.labels.lut') : t('export.labels.image');
   const itemLabelPlural = isLut ? t('export.labels.lut_plural') : t('export.labels.image_plural');
@@ -751,7 +801,11 @@ export default function ExportPanel({
 
             <PanelSection title={t('export.sections.format')}>
               <Dropdown
-                options={FILE_FORMAT_OPTIONS}
+                options={
+                  toPhotos
+                    ? FILE_FORMAT_OPTIONS.filter(({ value }) => PHOTOS_FORMATS.includes(value as FileFormats))
+                    : FILE_FORMAT_OPTIONS
+                }
                 value={fileFormat}
                 onChange={setFileFormat}
                 disabled={isExporting}
@@ -796,7 +850,7 @@ export default function ExportPanel({
                 destination,
                 subfolder,
                 filenameTemplate,
-                setDestination: setDestinationType,
+                setDestination: selectDestination,
                 setSubfolder,
                 setFilenameTemplate,
               },
@@ -1053,7 +1107,7 @@ export default function ExportPanel({
                             />
                           </div>
                         )}
-                        {!isAndroid && destination !== 'immich' && (
+                        {!isAndroid && !managedDestination && (
                           <div className={isExporting ? 'opacity-50 pointer-events-none' : ''}>
                             <Text variant={TextVariants.label} className="mb-1">
                               {t('export.conflict.label')}
@@ -1067,7 +1121,7 @@ export default function ExportPanel({
                             />
                           </div>
                         )}
-                        {destination !== 'immich' && destination !== 'originalFolder' && (
+                        {!managedDestination && destination !== 'originalFolder' && (
                           <Switch
                             label={t('export.advanced.preserveFolders')}
                             checked={preserveFolders}
@@ -1083,7 +1137,7 @@ export default function ExportPanel({
                             onChange={setPreserveTimestamps}
                           />
                         )}
-                        {fileFormat !== FileFormats.Cube && destination !== 'immich' && (
+                        {fileFormat !== FileFormats.Cube && !managedDestination && (
                           <>
                             <Switch
                               label={t('export.advanced.exportOriginal')}
@@ -1109,7 +1163,7 @@ export default function ExportPanel({
                             )}
                           </>
                         )}
-                        {fileFormat !== FileFormats.Cube && destination !== 'immich' && (
+                        {fileFormat !== FileFormats.Cube && !managedDestination && (
                           <Switch
                             label={t('export.advanced.exportMasks')}
                             checked={exportMasks}
@@ -1173,9 +1227,11 @@ export default function ExportPanel({
           canExport={canExport}
           icon={FileInput}
           label={
-            numImages > 1
-              ? t('export.status.exportMultiple', { count: numImages, label: itemLabelPlural })
-              : t('export.status.exportSingle', { label: itemLabel })
+            toPhotos
+              ? t('applePhotos.copy')
+              : numImages > 1
+                ? t('export.status.exportMultiple', { count: numImages, label: itemLabelPlural })
+                : t('export.status.exportSingle', { label: itemLabel })
           }
           progressLabel={
             progress.total > 1
@@ -1189,7 +1245,13 @@ export default function ExportPanel({
                 ? t('export.status.successWithSkipped', { exported: exportedCount, skipped: skippedCount })
                 : t('export.status.allSkipped')
           }
-          errorLabel={errorMessage || undefined}
+          errorLabel={
+            toPhotos && errorMessage === 'accessDenied'
+              ? t('applePhotos.denied')
+              : toPhotos && errorMessage === 'unavailable'
+                ? t('applePhotos.unavailable')
+                : errorMessage || undefined
+          }
           warning={!!skippedCount && !exportedCount}
           onExport={handleExport}
           onCancel={handleCancel}

@@ -255,6 +255,16 @@
       "motionBlurFootageTooltip": "Desenfoca el movimiento dentro del metraje, no solo la animación del clip"
     }
   },
+  "applePhotos": {
+    "title": "Fotos de Apple",
+    "copy": "Guardar copia en Fotos",
+    "previous": "Página anterior",
+    "next": "Página siguiente",
+    "opening": "Cargando original…",
+    "denied": "Permite el acceso en Ajustes del Sistema → Privacidad y seguridad → Fotos.",
+    "unavailable": "La foto o el álbum no está disponible.",
+    "unsupported": "Formato de imagen no compatible"
+  },
   "contextMenus": {
     "album": {
       "emptyGroup": "(Grupo vacío)"

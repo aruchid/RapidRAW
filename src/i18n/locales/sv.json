@@ -255,6 +255,16 @@
       "motionBlurFootageTooltip": "Gör rörelser i själva materialet oskarpa, inte bara klippanimeringen"
     }
   },
+  "applePhotos": {
+    "title": "Apple Bilder",
+    "copy": "Spara en kopia i Bilder",
+    "previous": "Föregående sida",
+    "next": "Nästa sida",
+    "opening": "Läser in originalet…",
+    "denied": "Tillåt åtkomst i Systeminställningar → Integritet och säkerhet → Bilder.",
+    "unavailable": "Bilden eller albumet är inte tillgängligt.",
+    "unsupported": "Bildformatet stöds inte"
+  },
   "contextMenus": {
     "album": {
       "emptyGroup": "(Tom grupp)"

@@ -255,6 +255,16 @@
       "motionBlurFootageTooltip": "Rozmyj ruch wewnątrz nagrania, nie tylko animację klipu"
     }
   },
+  "applePhotos": {
+    "title": "Zdjęcia Apple",
+    "copy": "Zapisz kopię w Zdjęciach",
+    "previous": "Poprzednia strona",
+    "next": "Następna strona",
+    "opening": "Wczytywanie oryginału…",
+    "denied": "Zezwól na dostęp w Ustawieniach systemowych → Prywatność i ochrona → Zdjęcia.",
+    "unavailable": "Zdjęcie lub album są niedostępne.",
+    "unsupported": "Nieobsługiwany format obrazu"
+  },
   "contextMenus": {
     "album": {
       "emptyGroup": "(Pusta grupa)"

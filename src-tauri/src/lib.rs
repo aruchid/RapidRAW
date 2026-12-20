@@ -843,6 +843,8 @@ pub fn run() {
             integrations::tethering::tether_get_preview,
             integrations::tethering::tether_autofocus,
             adjustments::guided_perspective::calculate_guided_perspective,
+            #[cfg(target_os = "macos")]
+            integrations::apple_photos::apple_photos,
             integrations::immich::commands::immich_get_api_key,
             integrations::immich::commands::immich_set_api_key,
             integrations::immich::commands::immich_test_connection,

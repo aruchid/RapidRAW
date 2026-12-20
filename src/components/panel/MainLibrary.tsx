@@ -23,6 +23,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import type { ParseKeys } from 'i18next';
 import Button from '../ui/Button';
+import { ApplePhotosButton } from '../modals/ApplePhotos';
 import { ThemeProps, THEMES, DEFAULT_THEME_ID } from '../../utils/themes';
 import {
   AppSettings,
@@ -445,6 +446,7 @@ export default function MainLibrary(props: MainLibraryProps) {
                           <Settings size={20} />
                         </Button>
                       </div>
+                      <ApplePhotosButton splash />
                     </div>
                   </div>
 

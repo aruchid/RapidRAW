@@ -259,6 +259,7 @@ async fn render_tiff(
         export_masks: false,
         preserve_folders: false,
         destination_type: None,
+        apple_photos_album: None,
         subfolder: None,
         dpi: None,
         on_conflict: None,
