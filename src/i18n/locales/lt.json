@@ -258,12 +258,8 @@
   "applePhotos": {
     "title": "„Apple“ nuotraukos",
     "copy": "Išsaugoti kopiją „Photos“",
-    "previous": "Ankstesnis puslapis",
-    "next": "Kitas puslapis",
-    "opening": "Įkeliamas originalas…",
     "denied": "Leiskite prieigą sistemos nustatymuose → Privatumas ir sauga → Nuotraukos.",
-    "unavailable": "Nuotrauka arba albumas nepasiekiamas.",
-    "unsupported": "Nepalaikomas vaizdo formatas"
+    "unavailable": "Nuotrauka arba albumas nepasiekiamas."
   },
   "contextMenus": {
     "album": {

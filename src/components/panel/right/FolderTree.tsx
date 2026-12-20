@@ -65,7 +65,7 @@ import {
   useRecentProjects,
   useVideoAvailable,
 } from '../../../store/videoIntegration';
-import { ApplePhotosButton } from '../../modals/ApplePhotos';
+import { ApplePhotosButton } from '../library/ApplePhotos';
 import ImmichSection from '../../immich/ImmichSection';
 
 interface FolderTreeProps {

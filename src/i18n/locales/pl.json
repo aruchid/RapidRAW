@@ -258,12 +258,8 @@
   "applePhotos": {
     "title": "Zdjęcia Apple",
     "copy": "Zapisz kopię w Zdjęciach",
-    "previous": "Poprzednia strona",
-    "next": "Następna strona",
-    "opening": "Wczytywanie oryginału…",
     "denied": "Zezwól na dostęp w Ustawieniach systemowych → Prywatność i ochrona → Zdjęcia.",
-    "unavailable": "Zdjęcie lub album są niedostępne.",
-    "unsupported": "Nieobsługiwany format obrazu"
+    "unavailable": "Zdjęcie lub album są niedostępne."
   },
   "contextMenus": {
     "album": {

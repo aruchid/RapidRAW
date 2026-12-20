@@ -7,7 +7,7 @@ import { Search, X, SlidersHorizontal, HelpCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ParseKeys } from 'i18next';
 import { useShallow } from 'zustand/react/shallow';
-import { useLibraryStore } from '../../../store/useLibraryStore';
+import { activeSortCriteria, useLibraryStore } from '../../../store/useLibraryStore';
 import { SortCriteria, SortDirection } from '../../../types/library';
 import {
   LibraryViewMode,
@@ -483,7 +483,7 @@ const groupingOptionKeys = [
 ];
 
 interface ViewOptionsDropdownProps {
-  libraryViewMode: LibraryViewMode;
+  libraryViewMode?: LibraryViewMode;
   onSelectSize: (id: ThumbnailSize) => void;
   onSelectAspectRatio: (id: ThumbnailAspectRatio) => void;
   onLibraryRefresh?: () => void;
@@ -510,7 +510,7 @@ export function ViewOptionsDropdown({
   const { t } = useTranslation();
   const { sortCriteria, setSortCriteria } = useLibraryStore(
     useShallow((state) => ({
-      sortCriteria: state.sortCriteria,
+      sortCriteria: activeSortCriteria(state),
       setSortCriteria: state.setSortCriteria,
     })),
   );
@@ -641,23 +641,25 @@ export function ViewOptionsDropdown({
             />
           </ViewOptionSection>
 
-          <ViewOptionSection title={t('library.header.viewOptions.displayMode')}>
-            <SegmentedControl
-              tone="subtle"
-              options={[
-                { id: LibraryViewMode.Flat, label: t('library.header.viewOptions.currentFolder') },
-                { id: LibraryViewMode.Recursive, label: t('library.header.viewOptions.recursive') },
-              ]}
-              value={libraryViewMode}
-              onChange={async (val) => {
-                setLibraryViewMode(val);
-                if (appSettings) {
-                  await handleSettingsChange({ ...appSettings, libraryViewMode: val });
-                  onLibraryRefresh?.();
-                }
-              }}
-            />
-          </ViewOptionSection>
+          {libraryViewMode && (
+            <ViewOptionSection title={t('library.header.viewOptions.displayMode')}>
+              <SegmentedControl
+                tone="subtle"
+                options={[
+                  { id: LibraryViewMode.Flat, label: t('library.header.viewOptions.currentFolder') },
+                  { id: LibraryViewMode.Recursive, label: t('library.header.viewOptions.recursive') },
+                ]}
+                value={libraryViewMode}
+                onChange={async (val) => {
+                  setLibraryViewMode(val);
+                  if (appSettings) {
+                    await handleSettingsChange({ ...appSettings, libraryViewMode: val });
+                    onLibraryRefresh?.();
+                  }
+                }}
+              />
+            </ViewOptionSection>
+          )}
 
           <ViewOptionSection title={t('library.header.viewOptions.showMetadata')}>
             <SegmentedControl

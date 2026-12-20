@@ -258,12 +258,8 @@
   "applePhotos": {
     "title": "Photos d’Apple",
     "copy": "Enregistrer une copie dans Photos",
-    "previous": "Page précédente",
-    "next": "Page suivante",
-    "opening": "Chargement de l’original…",
     "denied": "Autorisez l’accès dans Réglages Système → Confidentialité et sécurité → Photos.",
-    "unavailable": "Photo ou album indisponible.",
-    "unsupported": "Format d’image non pris en charge"
+    "unavailable": "Photo ou album indisponible."
   },
   "contextMenus": {
     "album": {

@@ -898,6 +898,15 @@ pub fn generate_single_thumbnail_and_cache(
     let (metadata, rating, is_edited, adjustments_bytes) =
         read_thumbnail_sidecar(path_str, app_handle, settings);
 
+    #[cfg(target_os = "macos")]
+    if let Some(result) =
+        crate::integrations::apple_photos::placeholder_thumbnail(&source_path, thumb_cache_dir)
+    {
+        return result
+            .ok()
+            .map(|file| (file.clone(), file, rating, is_edited));
+    }
+
     if let Some(remote) =
         crate::integrations::immich::placeholder_thumbnail(app_handle, path_str, thumb_cache_dir)
     {

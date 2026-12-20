@@ -258,12 +258,8 @@
   "applePhotos": {
     "title": "Ảnh Apple",
     "copy": "Lưu bản sao vào Ảnh",
-    "previous": "Trang trước",
-    "next": "Trang sau",
-    "opening": "Đang tải ảnh gốc…",
     "denied": "Cho phép truy cập trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Ảnh.",
-    "unavailable": "Ảnh hoặc album không có sẵn.",
-    "unsupported": "Định dạng ảnh không được hỗ trợ"
+    "unavailable": "Ảnh hoặc album không có sẵn."
   },
   "contextMenus": {
     "album": {

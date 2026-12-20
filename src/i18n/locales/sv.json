@@ -258,12 +258,8 @@
   "applePhotos": {
     "title": "Apple Bilder",
     "copy": "Spara en kopia i Bilder",
-    "previous": "Föregående sida",
-    "next": "Nästa sida",
-    "opening": "Läser in originalet…",
     "denied": "Tillåt åtkomst i Systeminställningar → Integritet och säkerhet → Bilder.",
-    "unavailable": "Bilden eller albumet är inte tillgängligt.",
-    "unsupported": "Bildformatet stöds inte"
+    "unavailable": "Bilden eller albumet är inte tillgängligt."
   },
   "contextMenus": {
     "album": {

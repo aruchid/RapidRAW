@@ -258,12 +258,8 @@
   "applePhotos": {
     "title": "Apple Photos",
     "copy": "Save a copy to Photos",
-    "previous": "Previous page",
-    "next": "Next page",
-    "opening": "Loading original…",
     "denied": "Allow access to Photos in System Settings → Privacy & Security → Photos.",
-    "unavailable": "This photo or album is unavailable.",
-    "unsupported": "Unsupported image format"
+    "unavailable": "This photo or album is unavailable."
   },
   "contextMenus": {
     "album": {

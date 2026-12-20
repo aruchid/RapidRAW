@@ -41,18 +41,32 @@ private func albums() -> [[String: Any]] {
     return result
 }
 
-private func page(_ id: String, offset: Int, limit: Int) throws -> [String: Any] {
+private let listingLock = NSLock()
+private var listing: (id: String, assets: PHFetchResult<PHAsset>)?
+
+private func assetsForPage(_ id: String, offset: Int) throws -> PHFetchResult<PHAsset> {
+    listingLock.lock()
+    defer { listingLock.unlock() }
+    if offset > 0, let listing, listing.id == id { return listing.assets }
     let options = PHFetchOptions()
     options.predicate = NSPredicate(format: "mediaType == %d", PHAssetMediaType.image.rawValue)
     options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
     let assets = try id.isEmpty ? PHAsset.fetchAssets(with: options) : PHAsset.fetchAssets(in: album(id), options: options)
+    listing = (id, assets)
+    return assets
+}
+
+private func page(_ id: String, offset: Int, limit: Int) throws -> [String: Any] {
+    let assets = try assetsForPage(id, offset: offset)
     let range = min(offset, assets.count)..<min(offset + limit, assets.count)
-    let photos = range.map { index -> [String: Any] in
-        let item = assets.object(at: index)
-        return ["id": item.localIdentifier, "date": item.creationDate?.timeIntervalSince1970 ?? 0,
-                "width": item.pixelWidth, "height": item.pixelHeight, "favorite": item.isFavorite]
+    let photos = range.compactMap { index -> [String: Any]? in
+        autoreleasepool {
+            let item = assets.object(at: index)
+            guard !item.isHidden, let (_, name) = try? originalResource(item) else { return nil }
+            return ["id": item.localIdentifier, "name": name, "date": item.creationDate?.timeIntervalSince1970 ?? 0]
+        }
     }
-    return ["photos": photos, "total": assets.count]
+    return ["photos": photos, "next": range.upperBound, "total": assets.count]
 }
 
 private func photo(_ id: String) throws -> PHAsset {
@@ -61,30 +75,37 @@ private func photo(_ id: String) throws -> PHAsset {
     return asset
 }
 
-private func thumbnail(_ asset: PHAsset) throws -> String {
+private func thumbnail(_ asset: PHAsset, target: URL) throws -> Int {
     let options = PHImageRequestOptions()
     options.isSynchronous = true
     options.resizeMode = .exact
     options.deliveryMode = .highQualityFormat
     options.isNetworkAccessAllowed = true
     var result: Data?
-    PHImageManager.default().requestImage(for: asset, targetSize: CGSize(width: 360, height: 360),
+    PHImageManager.default().requestImage(for: asset, targetSize: CGSize(width: 540, height: 540),
                                          contentMode: .aspectFit, options: options) { image, _ in
         if let cgImage = image?.cgImage(forProposedRect: nil, context: nil, hints: nil) {
             result = NSBitmapImageRep(cgImage: cgImage).representation(using: .jpeg, properties: [.compressionFactor: 0.83])
         }
     }
     guard let result else { throw PhotoError.unavailable }
-    return result.base64EncodedString()
+    try result.write(to: target, options: .atomic)
+    return result.count
 }
 
-private func original(_ asset: PHAsset, directory: URL) throws -> String {
+private func originalResource(_ asset: PHAsset) throws -> (PHAssetResource, String) {
     let photos = PHAssetResource.assetResources(for: asset).filter { $0.type == .photo || $0.type == .alternatePhoto }
     let raw = photos.first { UTType($0.uniformTypeIdentifier)?.conforms(to: .rawImage) == true }
     guard let resource = raw ?? photos.first(where: { $0.type == .photo }) else { throw PhotoError.unavailable }
     let name = (resource.originalFilename as NSString).lastPathComponent
     guard !name.isEmpty, !name.hasPrefix("."), !name.contains("?vc=") else { throw PhotoError.unavailable }
-    let target = directory.appendingPathComponent(name)
+    return (resource, name)
+}
+
+private func original(_ asset: PHAsset, target: URL) throws -> String {
+    let (resource, name) = try originalResource(asset)
+    guard target.lastPathComponent == name else { throw PhotoError.unavailable }
+    let directory = target.deletingLastPathComponent()
     let files = FileManager.default
     if files.fileExists(atPath: target.path) { return target.path }
     try files.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -100,7 +121,9 @@ private func original(_ asset: PHAsset, directory: URL) throws -> String {
     }
     done.wait()
     if let failure { throw failure }
-    try files.moveItem(at: partial, to: target)
+    do {
+        try files.moveItem(at: partial, to: target)
+    } catch CocoaError.fileWriteFileExists where files.fileExists(atPath: target.path) {}
     return target.path
 }
 
@@ -134,8 +157,8 @@ public func rapidrawPhotos(_ operation: UnsafePointer<CChar>, _ identifier: Unsa
             switch action {
             case "albums": value = albums()
             case "page": value = try page(id, offset: Int(offset), limit: Int(limit))
-            case "thumbnail": value = try thumbnail(photo(id))
-            case "open": value = try original(photo(id), directory: URL(fileURLWithPath: String(cString: path)))
+            case "thumbnail": value = try thumbnail(photo(id), target: URL(fileURLWithPath: String(cString: path)))
+            case "open": value = try original(photo(id), target: URL(fileURLWithPath: String(cString: path)))
             case "save":
                 try saveCopy(URL(fileURLWithPath: String(cString: path)), albumID: id)
                 value = true

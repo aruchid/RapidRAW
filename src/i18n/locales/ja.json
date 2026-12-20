@@ -258,12 +258,8 @@
   "applePhotos": {
     "title": "Apple 写真",
     "copy": "コピーを「写真」に保存",
-    "previous": "前のページ",
-    "next": "次のページ",
-    "opening": "オリジナルを読み込み中…",
     "denied": "「システム設定」→「プライバシーとセキュリティ」→「写真」でアクセスを許可してください。",
-    "unavailable": "写真またはアルバムを利用できません。",
-    "unsupported": "未対応の画像形式"
+    "unavailable": "写真またはアルバムを利用できません。"
   },
   "contextMenus": {
     "album": {

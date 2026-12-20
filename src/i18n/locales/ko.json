@@ -258,12 +258,8 @@
   "applePhotos": {
     "title": "Apple 사진",
     "copy": "사진 앱에 사본 저장",
-    "previous": "이전 페이지",
-    "next": "다음 페이지",
-    "opening": "원본 불러오는 중…",
     "denied": "시스템 설정 → 개인정보 보호 및 보안 → 사진에서 접근을 허용하세요.",
-    "unavailable": "사진 또는 앨범을 사용할 수 없습니다.",
-    "unsupported": "지원하지 않는 이미지 형식"
+    "unavailable": "사진 또는 앨범을 사용할 수 없습니다."
   },
   "contextMenus": {
     "album": {

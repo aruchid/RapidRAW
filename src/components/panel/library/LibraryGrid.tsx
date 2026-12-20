@@ -4,7 +4,7 @@ import { ChevronUp, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Row } from './LibraryItems';
 import { useShallow } from 'zustand/react/shallow';
-import { useLibraryStore } from '../../../store/useLibraryStore';
+import { activeSortCriteria, useLibraryStore } from '../../../store/useLibraryStore';
 import { LibraryViewMode, LibraryDisplayMode, ThumbnailAspectRatio, ExifOverlay } from '../../../types/settings';
 import { SortDirection, ImageFile } from '../../../types/library';
 import Text from '../../ui/Text';
@@ -235,7 +235,7 @@ export default function LibraryGrid(props: any) {
     useShallow((state) => ({
       listColumnWidths: state.listColumnWidths,
       setLibrary: state.setLibrary,
-      sortCriteria: state.sortCriteria,
+      sortCriteria: activeSortCriteria(state),
       setSortCriteria: state.setSortCriteria,
     })),
   );

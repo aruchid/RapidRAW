@@ -7,6 +7,8 @@ import { toast } from 'react-toastify';
 import { useEditorStore } from '../store/useEditorStore';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { useSettingsStore } from '../store/useSettingsStore';
+import { useUIStore } from '../store/useUIStore';
+import { appleAlbumId } from '../utils/applePhotos';
 import { Invokes } from '../types/invokes';
 
 export function notifyEmbeddedPreview(loadImageResult: any) {
@@ -74,6 +76,15 @@ export function useImageLoader(cachedEditStateRef: React.RefObject<any>) {
           const loadImageResult: any = await loadImage(selectedImage.path);
           if (!isEffectActive) return;
 
+          if (appleAlbumId(useLibraryStore.getState().activeAlbumId) !== null) {
+            setLibrary((state) => ({
+              imageList: state.imageList.map((image) =>
+                image.path === selectedImage.path && image.is_cloud_placeholder
+                  ? { ...image, is_cloud_placeholder: false }
+                  : image,
+              ),
+            }));
+          }
           const { width, height } = loadImageResult;
           setEditor({ originalSize: { width, height } });
 
@@ -98,7 +109,18 @@ export function useImageLoader(cachedEditStateRef: React.RefObject<any>) {
         } catch (err) {
           if (isEffectActive) {
             console.error('Failed to load image:', err);
-            toast.error(`Failed to load image: ${err}`);
+            if (appleAlbumId(useLibraryStore.getState().activeAlbumId) !== null) {
+              useUIStore.getState().setUI({ activeView: 'library' });
+              toast.error(
+                err === 'accessDenied'
+                  ? i18n.t('applePhotos.denied')
+                  : err === 'unavailable'
+                    ? i18n.t('applePhotos.unavailable')
+                    : String(err),
+              );
+            } else {
+              toast.error(`Failed to load image: ${err}`);
+            }
             setEditor({ selectedImage: null });
           }
         } finally {

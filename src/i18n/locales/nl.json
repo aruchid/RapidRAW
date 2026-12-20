@@ -258,12 +258,8 @@
   "applePhotos": {
     "title": "Apple Foto’s",
     "copy": "Kopie bewaren in Foto’s",
-    "previous": "Vorige pagina",
-    "next": "Volgende pagina",
-    "opening": "Origineel laden…",
     "denied": "Sta toegang toe in Systeeminstellingen → Privacy en beveiliging → Foto’s.",
-    "unavailable": "Foto of album niet beschikbaar.",
-    "unsupported": "Niet-ondersteund afbeeldingsformaat"
+    "unavailable": "Foto of album niet beschikbaar."
   },
   "contextMenus": {
     "album": {

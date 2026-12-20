@@ -1,3 +1,4 @@
+import { appleAlbumId } from '../utils/applePhotos';
 import { create } from 'zustand';
 import {
   ExifSortValues,
@@ -61,6 +62,7 @@ interface LibraryState {
 
   // Sorting & Filtering
   sortCriteria: SortCriteria;
+  applePhotosSort: SortCriteria;
   searchCriteria: SearchCriteria;
   ratingOperator: RatingOperator;
   searchMatches: SearchMatches | null;
@@ -86,6 +88,9 @@ interface LibraryState {
   moveNavHistory: (index: number) => void;
 }
 
+export const activeSortCriteria = (state: LibraryState) =>
+  appleAlbumId(state.activeAlbumId) !== null ? state.applePhotosSort : state.sortCriteria;
+
 const withCurrentScroll = (state: LibraryState) =>
   state.navHistory.map((item, i) => (i === state.navIndex ? { ...item, scrollTop: state.libraryScrollTop } : item));
 
@@ -110,6 +115,7 @@ export const useLibraryStore = create<LibraryState>((set) => ({
   libraryActiveAdjustments: INITIAL_ADJUSTMENTS,
 
   sortCriteria: { key: 'name', order: SortDirection.Ascending },
+  applePhotosSort: { key: 'date', order: SortDirection.Descending },
   searchCriteria: { tags: [], text: '' },
   ratingOperator: 'gte',
   searchMatches: null,
@@ -145,10 +151,11 @@ export const useLibraryStore = create<LibraryState>((set) => ({
     })),
 
   setSortCriteria: (criteria) =>
-    set((state) => ({
-      sortCriteria:
-        typeof criteria === 'function' ? criteria(state.sortCriteria) : { ...state.sortCriteria, ...criteria },
-    })),
+    set((state) => {
+      const current = activeSortCriteria(state);
+      const next = typeof criteria === 'function' ? criteria(current) : { ...current, ...criteria };
+      return appleAlbumId(state.activeAlbumId) !== null ? { applePhotosSort: next } : { sortCriteria: next };
+    }),
 
   pushNavHistory: (item) =>
     set((state) => {

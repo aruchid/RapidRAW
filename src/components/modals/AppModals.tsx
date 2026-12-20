@@ -10,7 +10,6 @@ import CreateFolderModal from './CreateFolderModal';
 import RenameFolderModal from './RenameFolderModal';
 import RenameFileModal from './RenameFileModal';
 import ConfirmModal from './ConfirmModal';
-import ApplePhotosBrowser from './ApplePhotos';
 import ImportSettingsModal from './ImportSettingsModal';
 import CullingModal from './CullingModal';
 import CollageModal from './CollageModal';
@@ -47,7 +46,6 @@ export default function AppModals(props: AppModalsProps) {
     isCreateFolderModalOpen,
     isRenameFolderModalOpen,
     isRenameFileModalOpen,
-    isApplePhotosOpen,
     isImportModalOpen,
     isCopyPasteSettingsModalOpen,
     folderActionTarget,
@@ -67,7 +65,6 @@ export default function AppModals(props: AppModalsProps) {
       isCreateFolderModalOpen: state.isCreateFolderModalOpen,
       isRenameFolderModalOpen: state.isRenameFolderModalOpen,
       isRenameFileModalOpen: state.isRenameFileModalOpen,
-      isApplePhotosOpen: state.isApplePhotosOpen,
       isImportModalOpen: state.isImportModalOpen,
       isCopyPasteSettingsModalOpen: state.isCopyPasteSettingsModalOpen,
       folderActionTarget: state.folderActionTarget,
@@ -117,7 +114,6 @@ export default function AppModals(props: AppModalsProps) {
 
   return (
     <>
-      {isApplePhotosOpen && <ApplePhotosBrowser />}
       <CopyPasteSettingsModal
         isOpen={isCopyPasteSettingsModalOpen}
         onClose={() => setUI({ isCopyPasteSettingsModalOpen: false })}

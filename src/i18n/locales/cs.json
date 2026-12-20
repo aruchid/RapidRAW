@@ -258,12 +258,8 @@
   "applePhotos": {
     "title": "Fotky Apple",
     "copy": "Uložit kopii do Fotek",
-    "previous": "Předchozí stránka",
-    "next": "Další stránka",
-    "opening": "Načítání originálu…",
     "denied": "Povolte přístup v Nastavení systému → Soukromí a zabezpečení → Fotky.",
-    "unavailable": "Fotka nebo album není k dispozici.",
-    "unsupported": "Nepodporovaný formát obrázku"
+    "unavailable": "Fotka nebo album není k dispozici."
   },
   "contextMenus": {
     "album": {

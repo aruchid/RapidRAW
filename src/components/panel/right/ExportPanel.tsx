@@ -56,7 +56,9 @@ import {
   useVideoExportStore,
   videoOutputOf,
 } from '../../../store/videoExport';
-import { PhotosError, useAppleAlbums } from '../../modals/ApplePhotos';
+import { PhotosError, useAppleAlbums } from '../library/ApplePhotos';
+import { appleAlbumId } from '../../../utils/applePhotos';
+import { useLibraryStore } from '../../../store/useLibraryStore';
 import ImmichExportOptions, { useImmichExportAvailable, useImmichExportChoice } from '../../immich/ImmichExportOptions';
 import { prepareImmichExport } from '../../../utils/immichApi';
 import { formatBytes } from '../../../utils/formatBytes';
@@ -329,9 +331,9 @@ export default function ExportPanel({
   );
 
   const numImages = pathsToExport.length;
-  const source = useUIStore((state) => state.applePhotoSource);
+  const sourceAlbum = useLibraryStore((state) => appleAlbumId(state.activeAlbumId));
   const photoPath = numImages === 1 ? pathsToExport[0] : null;
-  const fromPhotos = !!source && photoPath === source.path;
+  const fromPhotos = sourceAlbum !== null && numImages > 0;
   const [photosChoice, setPhotosChoice] = useState<{ path: string | null; enabled: boolean; album?: string } | null>(
     null,
   );
@@ -342,7 +344,7 @@ export default function ExportPanel({
   const appleAlbums = useAppleAlbums(toPhotos);
   const writableAlbums = appleAlbums.albums?.filter((album) => album.writable) ?? [];
   const albumId =
-    choice?.album ?? (fromPhotos && writableAlbums.some((album) => album.id === source.albumId) ? source.albumId : '');
+    choice?.album ?? (fromPhotos && writableAlbums.some((album) => album.id === sourceAlbum) ? sourceAlbum : '');
   const managedDestination = destination === 'immich' || toPhotos;
   const selectDestination = (value: string) => {
     const enabled = value === 'applePhotos';

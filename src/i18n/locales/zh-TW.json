@@ -258,12 +258,8 @@
   "applePhotos": {
     "title": "Apple 照片",
     "copy": "將副本存入「照片」",
-    "previous": "上一頁",
-    "next": "下一頁",
-    "opening": "正在載入原始照片…",
     "denied": "請在「系統設定 → 隱私權與安全性 → 照片」中允許取用。",
-    "unavailable": "照片或相簿無法使用。",
-    "unsupported": "不支援此影像格式"
+    "unavailable": "照片或相簿無法使用。"
   },
   "contextMenus": {
     "album": {

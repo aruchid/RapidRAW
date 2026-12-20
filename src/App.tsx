@@ -113,6 +113,7 @@ import { Panel, PanelRegion } from './types/ui';
 
 import ImageProcessingManager from './components/managers/ImageProcessingManager';
 import ImageLoaderManager from './components/managers/ImageLoaderManager';
+import { appleAlbumId } from './utils/applePhotos';
 import { isImmichAlbumId } from './utils/immichApi';
 import { guardWindowClose, watchWindowClose } from './utils/windowClose';
 import { loadFolderChildren } from './utils/libraryOps';
@@ -278,9 +279,10 @@ function App() {
     })),
   );
 
-  const { rootPaths, multiSelectedPaths } = useLibraryStore(
+  const { rootPaths, multiSelectedPaths, hasAlbum } = useLibraryStore(
     useShallow((state) => ({
       rootPaths: state.rootPaths,
+      hasAlbum: state.activeAlbumId !== null,
       multiSelectedPaths: state.multiSelectedPaths,
     })),
   );
@@ -486,7 +488,11 @@ function App() {
           const shownName = currentFolderPath.slice('Album: '.length);
           if (album)
             await handleSelectAlbum(album.id, album.kind === 'quick' ? shownName : album.name, album.images, true);
-          else if (isImmichAlbumId(activeAlbumId) || isLibraryViewId(activeAlbumId))
+          else if (
+            appleAlbumId(activeAlbumId) !== null ||
+            isImmichAlbumId(activeAlbumId) ||
+            isLibraryViewId(activeAlbumId)
+          )
             await handleSelectAlbum(activeAlbumId, shownName, [], true);
           else if (isPathsViewId(activeAlbumId))
             await handleSelectAlbum(
@@ -956,7 +962,7 @@ function App() {
   );
 
   const hasRoots = rootPaths && rootPaths.length > 0;
-  const hasMainContent = hasRoots || (activeView === 'editor' && !!selectedImage);
+  const hasMainContent = hasRoots || hasAlbum || (activeView === 'editor' && !!selectedImage);
 
   const shouldHideFolderTree = useCompactPanels || useWidePanels;
   const isWgpuActive =

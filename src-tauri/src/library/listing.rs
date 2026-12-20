@@ -179,7 +179,7 @@ pub fn start_metadata_workers(app_handle: tauri::AppHandle) {
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct ImageFile {
     pub path: String,
-    modified: u64,
+    pub(crate) modified: u64,
     is_edited: bool,
     rating: u8,
     flag: Option<ImageFlag>,

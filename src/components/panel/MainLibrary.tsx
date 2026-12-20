@@ -23,7 +23,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import type { ParseKeys } from 'i18next';
 import Button from '../ui/Button';
-import { ApplePhotosButton } from '../modals/ApplePhotos';
+import { AppleAlbumPicker, ApplePhotosButton } from './library/ApplePhotos';
+import { appleAlbumId } from '../../utils/applePhotos';
 import { ThemeProps, THEMES, DEFAULT_THEME_ID } from '../../utils/themes';
 import {
   AppSettings,
@@ -228,6 +229,7 @@ export default function MainLibrary(props: MainLibraryProps) {
   };
 
   const setLibrary = useLibraryStore((state) => state.setLibrary);
+  const photosId = useLibraryStore((state) => appleAlbumId(state.activeAlbumId));
   const isAlbumOpen = useLibraryStore((state) => state.activeAlbumId !== null);
   const emptyViewText = useLibraryStore((state) => emptyViewKey(state.activeAlbumId));
   const isGridDropTarget = useNavigatorStore(
@@ -340,7 +342,7 @@ export default function MainLibrary(props: MainLibraryProps) {
     };
   }, [appVersion, settingsLoaded, checkForUpdates]);
 
-  if (!props.rootPaths || props.rootPaths.length === 0) {
+  if (!props.rootPaths.length && !isAlbumOpen) {
     if (!props.appSettings) {
       return null;
     }
@@ -581,10 +583,14 @@ export default function MainLibrary(props: MainLibraryProps) {
         ) : (
           <>
             <div className="min-w-0">
-              <Text variant={TextVariants.headline}>{t('library.header.title')}</Text>
+              {photosId !== null ? (
+                <AppleAlbumPicker id={photosId} refresh={props.onLibraryRefresh} />
+              ) : (
+                <Text variant={TextVariants.headline}>{t('library.header.title')}</Text>
+              )}
               {!props.isAndroid && (
                 <div className="flex items-center gap-2">
-                  {folderTitle ? (
+                  {photosId !== null ? null : folderTitle ? (
                     <Text className="truncate" data-tooltip={folderTitle}>
                       {folderTitle}
                     </Text>
@@ -627,7 +633,7 @@ export default function MainLibrary(props: MainLibraryProps) {
               <div className="flex items-center bg-surface p-1 rounded-lg gap-1 border border-border-color/20">
                 <SearchInput />
                 <ViewOptionsDropdown
-                  libraryViewMode={props.libraryViewMode}
+                  libraryViewMode={photosId === null ? props.libraryViewMode : undefined}
                   onSelectSize={props.onThumbnailSizeChange}
                   onSelectAspectRatio={props.onThumbnailAspectRatioChange}
                   onLibraryRefresh={props.onLibraryRefresh}
@@ -686,6 +692,7 @@ export default function MainLibrary(props: MainLibraryProps) {
         ) : (
           <LibraryGrid
             {...props}
+            libraryViewMode={photosId === null ? props.libraryViewMode : LibraryViewMode.Flat}
             libraryDisplayMode={libraryDisplayMode}
             selectionModeActive={selectionModeActive}
             thumbnailSizeOptions={THUMBNAIL_SIZE_STEPS}
@@ -707,7 +714,9 @@ export default function MainLibrary(props: MainLibraryProps) {
           <Text className="mt-2">{t('library.status.moment')}</Text>
         </div>
       ) : props.isLoading || isSearching ? (
-        <div className="flex-1" onContextMenu={props.onEmptyAreaContextMenu} />
+        <div className="flex-1 flex items-center justify-center" onContextMenu={props.onEmptyAreaContextMenu}>
+          {photosId !== null && <Loader2 className="animate-spin text-text-secondary" />}
+        </div>
       ) : isFiltered ? (
         <div
           className="flex-1 flex flex-col items-center justify-center text-text-secondary text-center"

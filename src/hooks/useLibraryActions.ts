@@ -2,6 +2,7 @@ import { createElement, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import i18n from 'i18next';
 import { toast } from 'react-toastify';
+import { appleAlbumId } from '../utils/applePhotos';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { canvasToolState, useEditorStore } from '../store/useEditorStore';
 import { useUIStore } from '../store/useUIStore';
@@ -601,7 +602,7 @@ export function useLibraryActions(handleImageSelect?: (path: string, openInEdito
             setLibrary({ multiSelectedPaths: [p], libraryActivePath: p, selectionAnchorPath: p });
           }
           if (handleImageSelect) {
-            handleImageSelect(p, false);
+            handleImageSelect(p, appleAlbumId(useLibraryStore.getState().activeAlbumId) !== null);
           }
         },
       });

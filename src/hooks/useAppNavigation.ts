@@ -5,7 +5,7 @@ import { dirname, homeDir } from '@tauri-apps/api/path';
 import { toast } from 'react-toastify';
 import i18n from 'i18next';
 import { findImage } from '../utils/imageFlags';
-import { findAlbum, selectionWith, useLibraryStore } from '../store/useLibraryStore';
+import { activeSortCriteria, findAlbum, selectionWith, useLibraryStore } from '../store/useLibraryStore';
 import { canvasToolState, useEditorStore } from '../store/useEditorStore';
 import { useUIStore } from '../store/useUIStore';
 import { useProcessStore } from '../store/useProcessStore';
@@ -24,6 +24,7 @@ import { debouncedSave, debouncedSetHistory } from './useEditorActions';
 import { notifyEmbeddedPreview } from './useImageLoader';
 import { clearLibrarySelection } from './useLibraryActions';
 import { computeSortedLibrary } from './useSortedLibrary';
+import { appleAlbumId, applePhotoPage } from '../utils/applePhotos';
 import { getImmichAlbumImages, isImmichAlbumId } from '../utils/immichApi';
 import { isLibraryViewId, libraryViewFor } from '../store/useNavigatorStore';
 import { addFolderToLibrary, loadFolderChildren, samePath } from '../utils/libraryOps';
@@ -190,7 +191,11 @@ export function useAppNavigation({ refs }: AppNavigationProps) {
       const wasEditorVisible = useUIStore.getState().activeView === 'editor';
 
       if (openInEditor) {
-        setUI({ activeView: 'editor' });
+        if (!wasEditorVisible && appleAlbumId(useLibraryStore.getState().activeAlbumId) !== null) {
+          setUI((state) => ({ activeView: 'editor', uiVisibility: { ...state.uiVisibility, filmstrip: true } }));
+        } else {
+          setUI({ activeView: 'editor' });
+        }
       }
 
       if (selectedImage?.path === path) return;
@@ -476,7 +481,7 @@ export function useAppNavigation({ refs }: AppNavigationProps) {
     async (albumId: string, albumName: string, imagePaths: string[], preserveEditor = false, skipHistory = false) => {
       if (!preserveEditor && !(await confirmProjectLeave())) return;
       const requestId = ++folderRequestRef.current;
-      const { setLibrary, sortCriteria, navHistory, navIndex } = useLibraryStore.getState();
+      const { setLibrary, navHistory, navIndex } = useLibraryStore.getState();
       const { setUI } = useUIStore.getState();
 
       if (!skipHistory) {
@@ -506,13 +511,18 @@ export function useAppNavigation({ refs }: AppNavigationProps) {
         activeAlbumId: albumId,
       });
 
+      const photosId = appleAlbumId(albumId);
+      let showingPhotos = false;
       try {
         const view = libraryViewFor(albumId);
-        const files: ImageFile[] = isImmichAlbumId(albumId)
-          ? await getImmichAlbumImages(albumId)
-          : view
-            ? await invoke(Invokes.LibraryList, { view })
-            : await invoke(Invokes.GetAlbumImages, { paths: imagePaths });
+        let page = photosId !== null ? await applePhotoPage(photosId, 0) : null;
+        const files: ImageFile[] = page
+          ? page.images
+          : isImmichAlbumId(albumId)
+            ? await getImmichAlbumImages(albumId)
+            : view
+              ? await invoke(Invokes.LibraryList, { view })
+              : await invoke(Invokes.GetAlbumImages, { paths: imagePaths });
         if (!isCurrentAlbum()) return true;
 
         const initialRatings: Record<string, number> = {};
@@ -525,14 +535,42 @@ export function useAppNavigation({ refs }: AppNavigationProps) {
           ...(preserveEditor ? {} : { multiSelectedPaths: [], libraryActivePath: null }),
         });
 
-        await loadExifForImages(files, sortCriteria.key, setLibrary);
+        await loadExifForImages(files, activeSortCriteria(useLibraryStore.getState()).key, setLibrary);
+        if (photosId !== null && page && isCurrentAlbum()) {
+          showingPhotos = true;
+          setLibrary({ isViewLoading: false });
+          while (page.next < page.total) {
+            page = await applePhotoPage(photosId, page.next);
+            if (!isCurrentAlbum()) return true;
+            const batch = page.images;
+            const ratings: Record<string, number> = {};
+            for (const image of batch) {
+              if (image.rating) ratings[image.path] = image.rating;
+            }
+            setLibrary((state) => ({
+              imageList: [...state.imageList, ...batch],
+              imageRatings: { ...state.imageRatings, ...ratings },
+            }));
+          }
+        }
         return true;
       } catch (err) {
+        if (!isCurrentAlbum()) return false;
+        if (photosId !== null) {
+          toast.error(
+            err === 'accessDenied'
+              ? i18n.t('applePhotos.denied')
+              : err === 'unavailable'
+                ? i18n.t('applePhotos.unavailable')
+                : String(err),
+          );
+          return false;
+        }
         console.error('Failed to load album images:', err);
         toast.error(`Failed to load album: ${err}`);
         return false;
       } finally {
-        if (isCurrentAlbum()) {
+        if (!showingPhotos && isCurrentAlbum()) {
           setLibrary({ isViewLoading: false });
         }
       }
@@ -690,7 +728,11 @@ export function useAppNavigation({ refs }: AppNavigationProps) {
             if (album) {
               await handleSelectAlbum(album.id, album.name, album.images);
             } else if (
-              !(isImmichAlbumId(activeAlbumId) || isLibraryViewId(activeAlbumId)) ||
+              !(
+                appleAlbumId(activeAlbumId) !== null ||
+                isImmichAlbumId(activeAlbumId) ||
+                isLibraryViewId(activeAlbumId)
+              ) ||
               !(await handleSelectAlbum(activeAlbumId, pathToSelect.slice('Album: '.length), []))
             ) {
               await handleSelectSubfolder(rootFolders[0], false, undefined, false);

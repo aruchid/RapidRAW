@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import debounce from 'lodash.debounce';
-import { SearchCriteria, SearchMatches, useLibraryStore } from '../store/useLibraryStore';
+import { activeSortCriteria, SearchCriteria, SearchMatches, useLibraryStore } from '../store/useLibraryStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { systemViewId } from '../store/useNavigatorStore';
 import { Invokes } from '../types/invokes';
@@ -296,7 +296,9 @@ function computeGroupedLibrary(
 }
 
 export function computeSortedLibrary(libraryState: any, settingsState: any): ImageFile[] {
-  return computeGroupedLibrary(libraryState, settingsState, { includeBadges: false }).displayList;
+  return computeGroupedLibrary({ ...libraryState, sortCriteria: activeSortCriteria(libraryState) }, settingsState, {
+    includeBadges: false,
+  }).displayList;
 }
 
 export function useSortedLibrary() {
@@ -305,11 +307,11 @@ export function useSortedLibrary() {
   const searchCriteria = useLibraryStore((state) => state.searchCriteria);
   const searchMatches = useLibraryStore((state) => state.searchMatches);
   const pathFilter = useLibraryStore((state) => state.pathFilter);
-  const sortCriteria = useLibraryStore((state) => state.sortCriteria);
+  const sortCriteria = useLibraryStore(activeSortCriteria);
   const currentFolderPath = useLibraryStore((state) => state.currentFolderPath);
   const activeAlbumId = useLibraryStore((state) => state.activeAlbumId);
   const isViewLoading = useLibraryStore((state) => state.isViewLoading);
-  const needsExif = useLibraryStore((state) => EXIF_SORT_KEYS.has(state.sortCriteria.key));
+  const needsExif = useLibraryStore((state) => EXIF_SORT_KEYS.has(activeSortCriteria(state).key));
   const exifSortValues = useLibraryStore((state) => (needsExif ? state.exifSortValues : NO_EXIF));
 
   const grouping = useSettingsStore((state) => state.appSettings?.grouping);

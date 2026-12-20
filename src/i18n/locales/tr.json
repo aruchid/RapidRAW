@@ -258,12 +258,8 @@
   "applePhotos": {
     "title": "Apple Fotoğraflar",
     "copy": "Kopyayı Fotoğraflar’a kaydet",
-    "previous": "Önceki sayfa",
-    "next": "Sonraki sayfa",
-    "opening": "Özgün dosya yükleniyor…",
     "denied": "Sistem Ayarları → Gizlilik ve Güvenlik → Fotoğraflar bölümünden erişime izin verin.",
-    "unavailable": "Fotoğraf veya albüm kullanılamıyor.",
-    "unsupported": "Desteklenmeyen görüntü biçimi"
+    "unavailable": "Fotoğraf veya albüm kullanılamıyor."
   },
   "contextMenus": {
     "album": {

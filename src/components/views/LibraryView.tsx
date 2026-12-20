@@ -112,6 +112,7 @@ export default function LibraryView({
 
   const {
     rootPaths,
+    hasAlbum,
     currentFolderPath,
     libraryActivePath,
     multiSelectedPaths,
@@ -122,6 +123,7 @@ export default function LibraryView({
   } = useLibraryStore(
     useShallow((state) => ({
       rootPaths: state.rootPaths,
+      hasAlbum: state.activeAlbumId !== null,
       currentFolderPath: state.currentFolderPath,
       libraryActivePath: state.libraryActivePath,
       multiSelectedPaths: state.multiSelectedPaths,
@@ -239,8 +241,7 @@ export default function LibraryView({
             onNavigateToCommunity={handleNavigateToCommunity}
           />
         )}
-        {rootPaths &&
-          rootPaths.length > 0 &&
+        {(rootPaths.length > 0 || hasAlbum) &&
           (layoutMode === 'compact' ? (
             <CompactPanelSheet
               activePanel={sheetPanel}
