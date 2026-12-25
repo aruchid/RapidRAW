@@ -29,8 +29,8 @@ I started developing this project as a personal challenge when I was 18. My goal
   <tr>
     <td width="50%" valign="top" align="center">
       <br>
-      <a href="https://github.com/CyberTimon/RapidRAW/releases/latest">
-        <img src="https://raw.githubusercontent.com/CyberTimon/RapidRAW/main/src-tauri/icons/full_res_original.png" alt="Download RapidRAW" height="96">
+      <a href="#apple-photos-on-macos">
+        <img src="src-tauri/icons/photos.png" alt="RapidRAW Photos for macOS" height="96">
       </a>
       <h3>Download RapidRAW</h3>
       <p>Get the latest release for Windows, macOS, Linux, and Android. Packaged and ready to run.</p>
@@ -57,6 +57,7 @@ RapidRAW is for photographers who love to edit their photos in a <strong>clean, 
 <details>
 <summary><strong>Recent Changes</strong></summary>
 
+- **2026-12-20:** Added [Apple Photos support on macOS](#apple-photos-on-macos) to browse albums, edit photos, save copies back to Photos, and queue originals for batch deletion
 - **2026-12-17:** Added offline drives, so photos on an unplugged drive stay in the library with their thumbnails and can be browsed and searched, a Shift+B shortcut that adds photos to the target album and metadata in TIFF exports, made moving files in the library update video projects and their history, deleted the video of a live photo together with its associated files, kept All photos up to date while the library is indexed, and ran instrument separation on the GPU on Windows
 - **2026-12-16:** Added GoPro GPR support through the latest dnglab, made renders that hit a GPU error fail instead of writing broken tiles into exports, let cancelled exports stop waiting for AI results, kept AI Denoise on large photos from tripping GPU timeouts, added filter rules from the empty library search, and fixed Capture One, darktable, digiKam and Lightroom catalog imports
 - **2026-12-15:** Let running AI Denoise, RapidRes and Shake Reduction jobs stop as soon as they are turned off, fixed deleting photos on Android and added the library panels on phones, collapsed panels with a double click, and stopped the masonry grid from reshuffling while scrolling
@@ -618,6 +619,7 @@ Explore example edits processed entirely within RapidRAW. You can download the `
         <li><strong>Photo Library:</strong> All your folders in one library, with albums, smart albums, a keyword tree, advanced search, duplicate finding and offline drives.</li>
         <li><strong>Lightroom Migration:</strong> Import catalogs from Lightroom Classic, Capture One, darktable and digiKam, and keep Lightroom Classic in sync.</li>
         <li><strong>Non-Destructive Workflow:</strong> All edits are stored in a <code>.rrdata</code> sidecar file, leaving your original images untouched.</li>
+        <li><strong><a href="#apple-photos-on-macos">Apple Photos (macOS)</a></strong> lets you browse albums, edit RAW originals, and save edited copies back to Photos.</li>
         <li><strong>Immich Integration:</strong> Browse, edit, and export photos on your Immich server, with edits synced across all your computers.</li>
         <li><strong>Culling View:</strong> Compare images side-by-side with star ratings, pick/reject flags, color labels, and metadata, or remove the weakest frames of a burst one by one.</li>
         <li><strong>Organization:</strong> Recursive folder view, virtual copies, star ratings, pick/reject flags, color labels, and keywords.</li>
@@ -662,6 +664,17 @@ Explore example edits processed entirely within RapidRAW. You can download the `
     </td>
   </tr>
 </table>
+
+## Apple Photos on macOS
+
+To use Apple Photos, [build this fork from source](#getting-started) on your Mac. For the clone step, use `git clone https://github.com/aruchid/RapidRAW.git`.
+
+1. Choose **Apple Photos** on the home screen or in the **Sources** panel. Allow RapidRAW to access your photo library when macOS asks.
+2. Browse **All photos** or search for an album. Open a photo to edit it and use the filmstrip to move through the same album. For RAW + JPEG pairs, RapidRAW opens the RAW file.
+3. In **Export → Destination**, choose **Save a copy to Photos**. Select **All photos** or a writable album and export as JPEG, PNG, or TIFF. The original stays unchanged.
+
+> [!WARNING]
+> The trash button hides photos and queues them for deletion. Use **Undo removal** to take the last batch out of the queue. If you confirm **Delete originals**, Apple Photos removes all queued photos from your library and every album that contains them.
 
 ## Migrating from Lightroom & Other Apps
 
