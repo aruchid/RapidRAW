@@ -106,29 +106,6 @@ export function useAppNavigation({ refs }: AppNavigationProps) {
 
   const folderRequestRef = useRef(0);
 
-  const goHome = useCallback(() => {
-    ++folderRequestRef.current;
-    enterLibrary();
-    useLibraryStore.getState().setLibrary({
-      rootPaths: [],
-      currentFolderPath: null,
-      activeAlbumId: null,
-      imageList: [],
-      imageRatings: {},
-      folderTrees: [],
-      multiSelectedPaths: [],
-      libraryActivePath: null,
-      expandedFolders: new Set(),
-    });
-    useUIStore.getState().setUI({ isLibraryExportPanelVisible: false });
-  }, []);
-
-  const handleGoHome = useCallback(() => {
-    void confirmProjectLeave().then((confirmed) => {
-      if (confirmed) goHome();
-    });
-  }, [goHome]);
-
   const resetEditorView = useCallback(() => {
     transformWrapperRef.current?.resetTransform(0);
     useEditorStore.getState().setEditor({
@@ -137,6 +114,63 @@ export function useAppNavigation({ refs }: AppNavigationProps) {
       previewOverride: null,
     });
   }, [refs]);
+
+  const leaveLibrarySource = useCallback(
+    (skipHistory = false) => {
+      ++imageSelectGeneration;
+      selectedImagePathRef.current = null;
+      const projectPath = enterLibrary();
+      clearThumbnailQueue();
+      globalImageCache.clear();
+      const { selectedImage, resetHistory, stashHistory, setEditor } = useEditorStore.getState();
+      if (!projectPath && selectedImage) {
+        debouncedSave.flush();
+        stashHistory();
+        setEditor({
+          selectedImage: null,
+          finalPreviewUrl: null,
+          uncroppedAdjustedPreviewUrl: null,
+          histogram: null,
+          adjustments: INITIAL_ADJUSTMENTS,
+        });
+        resetHistory(INITIAL_ADJUSTMENTS, null);
+      }
+      const { activeView, setUI } = useUIStore.getState();
+      if (activeView === 'editor') resetEditorView();
+      setUI({ activeView: 'library' });
+      const { setLibrary, navHistory, navIndex } = useLibraryStore.getState();
+      setLibrary({
+        libraryScrollTop: skipHistory ? (navHistory[navIndex].scrollTop ?? 0) : 0,
+        imageList: [],
+        multiSelectedPaths: [],
+        libraryActivePath: null,
+        selectionAnchorPath: null,
+      });
+    },
+    [resetEditorView, selectedImagePathRef],
+  );
+
+  const goHome = useCallback(() => {
+    ++folderRequestRef.current;
+    leaveLibrarySource();
+    useLibraryStore.getState().setLibrary({
+      rootPaths: [],
+      currentFolderPath: null,
+      activeAlbumId: null,
+      imageRatings: {},
+      folderTrees: [],
+      isViewLoading: false,
+      isTreeLoading: false,
+      expandedFolders: new Set(),
+    });
+    useUIStore.getState().setUI({ isLibraryExportPanelVisible: false });
+  }, [leaveLibrarySource]);
+
+  const handleGoHome = useCallback(() => {
+    void confirmProjectLeave().then((confirmed) => {
+      if (confirmed) goHome();
+    });
+  }, [goHome]);
 
   const backToLibrary = useCallback(() => {
     const projectPath = enterLibrary();
@@ -367,30 +401,14 @@ export function useAppNavigation({ refs }: AppNavigationProps) {
         folderRequestRef.current === requestId && useLibraryStore.getState().currentFolderPath === path;
       const { appSettings, handleSettingsChange } = useSettingsStore.getState();
       const { pinnedFolders } = appSettings || { pinnedFolders: [] };
-      const { setLibrary, navHistory, navIndex } = useLibraryStore.getState();
-      const { setUI } = useUIStore.getState();
-      const { selectedImage, resetHistory, stashHistory, setEditor } = useEditorStore.getState();
+      const { setLibrary, pushNavHistory } = useLibraryStore.getState();
       const libraryViewMode = appSettings?.libraryViewMode;
 
       if (!skipHistory && path) {
-        useLibraryStore.getState().pushNavHistory({ type: 'folder', path });
+        pushNavHistory({ type: 'folder', path });
       }
 
-      const projectPath = preserveEditor ? null : enterLibrary();
-
-      if (!preserveEditor) {
-        clearThumbnailQueue();
-        setLibrary({
-          isViewLoading: true,
-          activeAlbumId: null,
-          libraryScrollTop: skipHistory ? (navHistory[navIndex].scrollTop ?? 0) : 0,
-        });
-        globalImageCache.clear();
-        if (useUIStore.getState().activeView === 'editor') resetEditorView();
-        setUI({ activeView: 'library' });
-      } else {
-        setLibrary({ isViewLoading: true, activeAlbumId: null });
-      }
+      if (!preserveEditor) leaveLibrarySource(skipHistory);
 
       try {
         const { rootPaths, expandedFolders: currentExpandedFolders } = useLibraryStore.getState();
@@ -427,9 +445,10 @@ export function useAppNavigation({ refs }: AppNavigationProps) {
         }
 
         setLibrary({
+          isViewLoading: true,
+          activeAlbumId: null,
           currentFolderPath: path,
           expandedFolders: newExpandedFolders,
-          ...(preserveEditor ? {} : { imageList: [], multiSelectedPaths: [], libraryActivePath: null }),
         });
 
         const outermostOpened = isNewRoot
@@ -438,14 +457,6 @@ export function useAppNavigation({ refs }: AppNavigationProps) {
               .filter((folder) => !currentExpandedFolders.has(folder))
               .reduce<string | null>((best, folder) => (!best || folder.length < best.length ? folder : best), null);
         if (outermostOpened) loadFolderChildren(outermostOpened).catch(console.error);
-
-        if (!preserveEditor && !projectPath && selectedImage) {
-          debouncedSave.flush();
-          stashHistory();
-          setEditor({ selectedImage: null, finalPreviewUrl: null, uncroppedAdjustedPreviewUrl: null, histogram: null });
-          setEditor({ adjustments: INITIAL_ADJUSTMENTS });
-          resetHistory(INITIAL_ADJUSTMENTS, null);
-        }
 
         const command =
           libraryViewMode === LibraryViewMode.Recursive ? Invokes.ListImagesRecursive : Invokes.ListImagesInDir;
@@ -469,34 +480,20 @@ export function useAppNavigation({ refs }: AppNavigationProps) {
         }
       }
     },
-    [refs, resetEditorView],
+    [leaveLibrarySource],
   );
 
   const handleSelectAlbum = useCallback(
     async (albumId: string, albumName: string, imagePaths: string[], preserveEditor = false, skipHistory = false) => {
       if (!preserveEditor && !(await confirmProjectLeave())) return;
       const requestId = ++folderRequestRef.current;
-      const { setLibrary, navHistory, navIndex } = useLibraryStore.getState();
-      const { setUI } = useUIStore.getState();
+      const { setLibrary, pushNavHistory } = useLibraryStore.getState();
 
       if (!skipHistory) {
-        useLibraryStore.getState().pushNavHistory({ type: 'album', path: albumId, albumName, images: imagePaths });
+        pushNavHistory({ type: 'album', path: albumId, albumName, images: imagePaths });
       }
 
-      if (!preserveEditor) {
-        enterLibrary();
-        clearThumbnailQueue();
-        setLibrary({
-          libraryScrollTop: skipHistory ? (navHistory[navIndex].scrollTop ?? 0) : 0,
-          imageList: [],
-          multiSelectedPaths: [],
-          libraryActivePath: null,
-          selectionAnchorPath: null,
-        });
-        globalImageCache.clear();
-        if (useUIStore.getState().activeView === 'editor') resetEditorView();
-        setUI({ activeView: 'library' });
-      }
+      if (!preserveEditor) leaveLibrarySource(skipHistory);
 
       const albumFolderPath = `Album: ${albumName}`;
       const isCurrentAlbum = () => {
@@ -570,7 +567,7 @@ export function useAppNavigation({ refs }: AppNavigationProps) {
         }
       }
     },
-    [resetEditorView],
+    [leaveLibrarySource],
   );
 
   const revisit = useCallback(
