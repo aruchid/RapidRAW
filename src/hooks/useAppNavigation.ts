@@ -523,25 +523,24 @@ export function useAppNavigation({ refs }: AppNavigationProps) {
               : await invoke(Invokes.GetAlbumImages, { paths: imagePaths });
         if (!isCurrentAlbum()) return true;
 
-        if (photosId !== null && page && page.next < page.total) {
-          if (!preserveEditor) {
+        while (photosId !== null && page && page.next < page.total) {
+          if (!preserveEditor && !showingPhotos && files.length) {
             await setLibraryImages(files, isCurrentAlbum);
             if (!isCurrentAlbum()) return true;
             showingPhotos = true;
             setLibrary({ isViewLoading: false });
           }
-          while (page.next < page.total) {
-            page = await applePhotoPage(photosId, page.next);
-            if (!isCurrentAlbum()) return true;
-            const batch = page.images;
-            if (preserveEditor) {
-              files.push(...batch);
-            } else {
-              setLibrary((state) => ({
-                imageList: [...state.imageList, ...batch],
-                imageRatings: { ...state.imageRatings, ...ratingsFor(batch) },
-              }));
-            }
+          page = await applePhotoPage(photosId, page.next);
+          if (!isCurrentAlbum()) return true;
+          const batch = page.images;
+          if (!batch.length) continue;
+          if (!showingPhotos) {
+            files.push(...batch);
+          } else {
+            setLibrary((state) => ({
+              imageList: [...state.imageList, ...batch],
+              imageRatings: { ...state.imageRatings, ...ratingsFor(batch) },
+            }));
           }
         }
         if (!showingPhotos) await setLibraryImages(files, isCurrentAlbum);
