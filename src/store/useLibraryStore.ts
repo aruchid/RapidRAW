@@ -90,8 +90,10 @@ interface LibraryState {
   moveNavHistory: (index: number) => void;
 }
 
-export const activeSortCriteria = (state: LibraryState) =>
-  appleAlbumId(state.activeAlbumId) !== null ? state.applePhotosSort : state.sortCriteria;
+export const sortSettingsKey = (albumId: string | null) =>
+  appleAlbumId(albumId) !== null ? 'applePhotosSort' : 'sortCriteria';
+
+export const activeSortCriteria = (state: LibraryState) => state[sortSettingsKey(state.activeAlbumId)];
 
 const withCurrentScroll = (state: LibraryState) =>
   state.navHistory.map((item, i) => (i === state.navIndex ? { ...item, scrollTop: state.libraryScrollTop } : item));
@@ -158,7 +160,7 @@ export const useLibraryStore = create<LibraryState>((set) => ({
     set((state) => {
       const current = activeSortCriteria(state);
       const next = typeof criteria === 'function' ? criteria(current) : { ...current, ...criteria };
-      return appleAlbumId(state.activeAlbumId) !== null ? { applePhotosSort: next } : { sortCriteria: next };
+      return { [sortSettingsKey(state.activeAlbumId)]: next };
     }),
 
   pushNavHistory: (item) =>

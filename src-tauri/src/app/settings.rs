@@ -682,6 +682,7 @@ pub struct AppSettings {
     #[serde(default)]
     pub live_preview_quality: Option<String>,
     pub sort_criteria: Option<SortCriteria>,
+    pub apple_photos_sort: Option<SortCriteria>,
     pub filter_criteria: Option<FilterCriteria>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub library_filter: Option<Vec<String>>,
@@ -994,6 +995,7 @@ impl Default for AppSettings {
             enable_live_previews: Some(true),
             live_preview_quality: Some("high".to_string()),
             sort_criteria: None,
+            apple_photos_sort: None,
             filter_criteria: None,
             library_filter: None,
             theme: Some("dark".to_string()),

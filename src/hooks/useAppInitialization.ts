@@ -4,7 +4,7 @@ import { useResolvedTheme } from './useResolvedTheme';
 import { useShallow } from 'zustand/react/shallow';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { layoutSlot, useUIStore, reconcileWorkspace, workspaceSettingsKey } from '../store/useUIStore';
-import { useLibraryStore } from '../store/useLibraryStore';
+import { activeSortCriteria, sortSettingsKey, useLibraryStore } from '../store/useLibraryStore';
 import { useEditorStore } from '../store/useEditorStore';
 import { useProcessStore } from '../store/useProcessStore';
 import { THEMES, DEFAULT_THEME_ID, ThemeProps } from '../utils/themes';
@@ -134,18 +134,16 @@ export const useAppInitialization = ({
     expandedFolders,
     activeAlbumId,
     expandedAlbumGroups,
-    setSortCriteria,
     setSearchCriteria,
     setLibrary,
   } = useLibraryStore(
     useShallow((state) => ({
-      sortCriteria: state.sortCriteria,
+      sortCriteria: activeSortCriteria(state),
       filterPills: state.searchCriteria.tags,
       currentFolderPath: state.currentFolderPath,
       expandedFolders: state.expandedFolders,
       activeAlbumId: state.activeAlbumId,
       expandedAlbumGroups: state.expandedAlbumGroups,
-      setSortCriteria: state.setSortCriteria,
       setSearchCriteria: state.setSearchCriteria,
       setLibrary: state.setLibrary,
     })),
@@ -212,7 +210,8 @@ export const useAppInitialization = ({
         setAppSettings(settings);
         i18n.changeLanguage(settings.language);
 
-        if (settings?.sortCriteria) setSortCriteria(settings.sortCriteria);
+        if (settings.sortCriteria) setLibrary({ sortCriteria: settings.sortCriteria });
+        if (settings.applePhotosSort) setLibrary({ applePhotosSort: settings.applePhotosSort });
 
         if (settings.libraryFilter?.length) setSearchCriteria({ tags: settings.libraryFilter });
 
@@ -324,7 +323,6 @@ export const useAppInitialization = ({
     setUI,
     defaultLibraryViewMode,
     defaultThumbnailSize,
-    setSortCriteria,
     setSearchCriteria,
     setEditor,
     setLibrary,
@@ -387,10 +385,11 @@ export const useAppInitialization = ({
 
   useEffect(() => {
     if (isInitialMount.current || !appSettings) return;
-    if (JSON.stringify(appSettings.sortCriteria) !== JSON.stringify(sortCriteria)) {
-      handleSettingsChange({ ...appSettings, sortCriteria });
+    const key = sortSettingsKey(activeAlbumId);
+    if (JSON.stringify(appSettings[key]) !== JSON.stringify(sortCriteria)) {
+      handleSettingsChange({ ...appSettings, [key]: sortCriteria });
     }
-  }, [sortCriteria, appSettings, handleSettingsChange]);
+  }, [activeAlbumId, sortCriteria, appSettings, handleSettingsChange]);
 
   useEffect(() => {
     if (isInitialMount.current || !appSettings) return;

@@ -130,6 +130,7 @@ export interface AppSettings {
   rootFolders?: string[];
   libraryViewMode?: LibraryViewMode;
   sortCriteria?: SortCriteria;
+  applePhotosSort?: SortCriteria;
   theme: Theme;
   thumbnailSize?: ThumbnailSize;
   thumbnailAspectRatio?: ThumbnailAspectRatio;
