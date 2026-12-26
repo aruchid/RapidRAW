@@ -962,6 +962,7 @@ pub(crate) async fn export_images_impl(
                         serde_json::json!({
                             "exported": total_paths.saturating_sub(skipped_count),
                             "skipped": skipped_count,
+                            "applePhotosAlbum": export_settings.apple_photos_album,
                         }),
                     );
                 }

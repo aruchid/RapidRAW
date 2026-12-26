@@ -13,6 +13,7 @@ import { useEditorStore } from '../store/useEditorStore';
 import { useUIStore } from '../store/useUIStore';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { isLibraryViewId } from '../store/useNavigatorStore';
+import { appleAlbumId } from '../utils/applePhotos';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { getVideo } from '../store/useVideoStore';
 import { photoEditorImage, shownContent } from '../store/videoIntegration';
@@ -208,7 +209,12 @@ export function useTauriListeners({
       refs.current.refreshImageList();
     };
 
-    const refreshAfterExport = () => {
+    const refreshAfterExport = (photosAlbum: string | null = null) => {
+      if (photosAlbum !== null) {
+        const current = appleAlbumId(useLibraryStore.getState().activeAlbumId);
+        if (current === '' || current === photosAlbum) refs.current.refreshImageList();
+        return;
+      }
       const { destination, isOriginalFolder } = useProcessStore.getState().exportState;
       refreshIfInside(destination ?? (isOriginalFolder ? useLibraryStore.getState().currentFolderPath : null));
     };
@@ -474,14 +480,14 @@ export function useTauriListeners({
       listen('batch-export-progress', (event: any) => {
         if (isEffectActive) useProcessStore.getState().setExportState({ progress: event.payload });
       }),
-      listen<{ exported: number; skipped: number }>('export-complete', (event) => {
+      listen<{ exported: number; skipped: number; applePhotosAlbum: string | null }>('export-complete', (event) => {
         if (!isEffectActive) return;
         useProcessStore.getState().setExportState({
           status: Status.Success,
           exportedCount: event.payload.exported,
           skippedCount: event.payload.skipped,
         });
-        refreshAfterExport();
+        refreshAfterExport(event.payload.applePhotosAlbum);
       }),
       listen('export-error', (event: any) => {
         if (!isEffectActive) return;

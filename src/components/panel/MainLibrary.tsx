@@ -346,7 +346,10 @@ export default function MainLibrary(props: MainLibraryProps) {
     if (!props.appSettings) {
       return null;
     }
-    const hasLastPath = !!props.appSettings.lastRootPath || !!props.appSettings.rootFolders?.length;
+    const hasLastPath =
+      !!props.appSettings.lastRootPath ||
+      !!props.appSettings.rootFolders?.length ||
+      appleAlbumId(props.appSettings.lastFolderState?.activeAlbumId) !== null;
     const selectedTheme: ThemeProps | undefined =
       THEMES.find((t: ThemeProps) => t.id === resolvedTheme) ||
       THEMES.find((t: ThemeProps) => t.id === DEFAULT_THEME_ID);

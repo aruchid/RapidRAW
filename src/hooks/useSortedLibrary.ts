@@ -121,7 +121,7 @@ export const refreshLibrarySearch = () => {
 
 const nameCollator = new Intl.Collator(undefined, { numeric: true });
 
-const EXIF_SORT_KEYS = new Set(['date_taken', 'iso', 'shutter_speed', 'aperture', 'focal_length']);
+export const EXIF_SORT_KEYS = new Set(['date_taken', 'iso', 'shutter_speed', 'aperture', 'focal_length']);
 const NUMERIC_SORT_KEYS = new Set(['iso', 'shutter_speed', 'aperture', 'focal_length', 'rating']);
 const NO_EXIF: Record<string, ExifSortValues> = {};
 
