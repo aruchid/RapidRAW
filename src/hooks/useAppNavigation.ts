@@ -670,42 +670,31 @@ export function useAppNavigation({ refs }: AppNavigationProps) {
       const activeAlbumId = folderState?.activeAlbumId;
       const openSavedAlbum = () => handleSelectAlbum(activeAlbumId, pathToSelect.slice('Album: '.length), []);
 
-      if (rootFolders.length === 0) {
-        if (appleAlbumId(activeAlbumId) !== null) await openSavedAlbum();
-        return;
-      }
+      const photos = appleAlbumId(activeAlbumId) !== null ? openSavedAlbum() : null;
+      if (!rootFolders.length) return photos;
 
-      setLibrary({ rootPaths: rootFolders });
-
-      if (folderState?.expandedFolders) {
-        const newExpandedFolders = new Set<string>(folderState.expandedFolders);
-        setLibrary({ expandedFolders: newExpandedFolders });
-      } else {
-        setLibrary({ expandedFolders: new Set(rootFolders) });
-      }
-
-      setLibrary({ isTreeLoading: true });
+      const expandedFolders = new Set<string>(folderState?.expandedFolders ?? rootFolders);
+      setLibrary({ rootPaths: rootFolders, expandedFolders, isTreeLoading: true });
       try {
         let treesData;
         if (preloadedDataRef.current?.rootPaths?.join() === rootFolders.join() && preloadedDataRef.current.trees) {
           treesData = await preloadedDataRef.current.trees;
           preloadedDataRef.current.trees = undefined;
         } else {
-          const expandedArr = folderState?.expandedFolders
-            ? Array.from(new Set(folderState.expandedFolders))
-            : rootFolders;
           treesData = await invoke(Invokes.GetPinnedFolderTrees, {
             paths: rootFolders,
-            expandedFolders: expandedArr,
+            expandedFolders: Array.from(expandedFolders),
             showImageCounts: appSettings?.enableFolderImageCounts || appSettings?.folderTreeSort?.key === 'imageCount',
           });
         }
-        setLibrary({ folderTrees: treesData });
+        if (useLibraryStore.getState().rootPaths === rootFolders) setLibrary({ folderTrees: treesData });
       } catch (err) {
         console.error('Failed to restore folder trees:', err);
       } finally {
         setLibrary({ isTreeLoading: false });
       }
+
+      if (photos) return photos;
 
       let preloadedImages: ImageFile[] | undefined = undefined;
       if (preloadedDataRef.current?.currentPath === pathToSelect && preloadedDataRef.current.images) {
@@ -727,11 +716,7 @@ export function useAppNavigation({ refs }: AppNavigationProps) {
             if (album) {
               await handleSelectAlbum(album.id, album.name, album.images);
             } else if (
-              !(
-                appleAlbumId(activeAlbumId) !== null ||
-                isImmichAlbumId(activeAlbumId) ||
-                isLibraryViewId(activeAlbumId)
-              ) ||
+              !(isImmichAlbumId(activeAlbumId) || isLibraryViewId(activeAlbumId)) ||
               !(await openSavedAlbum())
             ) {
               await handleSelectSubfolder(rootFolders[0], false, undefined, false);
