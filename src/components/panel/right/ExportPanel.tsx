@@ -332,12 +332,9 @@ export default function ExportPanel({
 
   const numImages = pathsToExport.length;
   const sourceAlbum = useLibraryStore((state) => appleAlbumId(state.activeAlbumId));
-  const photoPath = numImages === 1 ? pathsToExport[0] : null;
   const fromPhotos = sourceAlbum !== null && numImages > 0;
-  const [photosChoice, setPhotosChoice] = useState<{ path: string | null; enabled: boolean; album?: string } | null>(
-    null,
-  );
-  const choice = photosChoice?.path === photoPath ? photosChoice : null;
+  const [photosChoice, setPhotosChoice] = useState<{ paths: string[]; enabled: boolean; album?: string } | null>(null);
+  const choice = photosChoice?.paths === selectionPaths ? photosChoice : null;
   const toPhotos =
     osPlatform === 'macos' && (choice?.enabled ?? (fromPhotos && PHOTOS_FORMATS.includes(fileFormat as FileFormats)));
   const destination = toPhotos ? 'applePhotos' : usableDestination(destinationType);
@@ -348,7 +345,7 @@ export default function ExportPanel({
   const managedDestination = destination === 'immich' || toPhotos;
   const selectDestination = (value: string) => {
     const enabled = value === 'applePhotos';
-    setPhotosChoice({ path: photoPath, enabled });
+    setPhotosChoice({ paths: selectionPaths, enabled });
     if (!enabled) setDestinationType(value);
     else if (!PHOTOS_FORMATS.includes(fileFormat as FileFormats)) setFileFormat(FileFormats.Jpeg);
   };
@@ -519,7 +516,7 @@ export default function ExportPanel({
                   className="w-full"
                   placeholder={t('library.folders.sections.albums')}
                   searchPlaceholder={t('library.folders.searchPlaceholder')}
-                  onChange={(album) => setPhotosChoice({ path: photoPath, enabled: true, album })}
+                  onChange={(album) => setPhotosChoice({ paths: selectionPaths, enabled: true, album })}
                 />
               ))}
 
